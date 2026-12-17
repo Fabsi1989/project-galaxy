@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "PROJECT GALAXY",
-  "short_name": "Galaxy",
-  "description": "Baue dein eigenes Weltraumimperium.",
+  "name": "STARFORGE",
+  "short_name": "STARFORGE",
+  "description": "Build your galaxy. Rule the stars.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,16 +11,10 @@
   "theme_color": "#070b13",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "icons/starforge-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
