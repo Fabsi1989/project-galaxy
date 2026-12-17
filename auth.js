@@ -141,7 +141,9 @@
 
   async function upload(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
-    const data=window.PG_GAME.getState();
+    const gameApi=window.PG_GAME;
+    if(!gameApi||typeof gameApi.getState!=="function") throw new Error("Spielmodul game.js wurde nicht gestartet. Bitte Seite neu laden (Strg+F5); dein Cloud-Spielstand wurde nicht verändert.");
+    const data=gameApi.getState();
     const {error}=await client.from("game_saves").upsert({user_id:user.id,save_data:data,updated_at:new Date().toISOString()},{onConflict:"user_id"});
     if(error)throw error;
     const {error:rankError}=await client.rpc("refresh_my_commander_ranking");
@@ -154,7 +156,12 @@
     if(error)throw error;
     if(!data){msg("Noch kein Cloud-Spielstand vorhanden. Lade zuerst deinen lokalen Spielstand hoch.");return;}
     if(!confirm("Cloud-Spielstand vom "+new Date(data.updated_at).toLocaleString("de-DE")+" laden? Dein aktueller lokaler Stand wird dadurch ersetzt."))return;
-    if(!window.PG_GAME||typeof window.PG_GAME.setState!=="function")throw new Error("Die Spieloberfläche ist noch nicht bereit. Bitte Seite neu laden und erneut versuchen.");window.PG_GAME.setState(data.save_data);syncEnabled=true;msg("Cloud-Spielstand geladen. Automatische Synchronisierung ist aktiv.");
+    const gameApi=window.PG_GAME;
+    if(!gameApi||typeof gameApi.setState!=="function") throw new Error("Spielmodul game.js ist nicht verfügbar. Der Cloud-Spielstand wurde NICHT geladen oder verändert. Bitte Seite neu laden (Strg+F5).");
+    if(!data.save_data||typeof data.save_data!=="object") throw new Error("Der Cloud-Spielstand ist leer oder beschädigt. Dein lokaler Spielstand bleibt erhalten.");
+    gameApi.setState(data.save_data);
+    syncEnabled=true;
+    msg("Cloud-Spielstand geladen. Automatische Synchronisierung ist aktiv.");
   }
   $("cloudUpload").addEventListener("click",()=>authCall(upload));
   $("cloudDownload").addEventListener("click",()=>authCall(download));
