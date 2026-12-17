@@ -78,3 +78,16 @@
 .tech-level{line-height:1.8}
 .tech-cost small{display:block;color:#718ba5;font-size:7px;letter-spacing:.8px;margin-bottom:3px}
 @media(max-width:560px){.building-metrics{display:grid;grid-template-columns:1fr}}
+
+.unit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+.unit-card{border:1px solid #28435c;border-radius:12px;padding:13px;background:linear-gradient(145deg,#102338,#0a1725);min-width:0}
+.defense-unit{border-color:#35506a;background:linear-gradient(145deg,#17263a,#0a1725)}
+.unit-head{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.unit-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#16364b;color:#8cecff;font-size:19px}
+.unit-head h3{margin:0;color:#e3f5ff;font-size:12px}.unit-head p{margin:5px 0 0;color:#91a9c2;font-size:9px;line-height:1.45}
+.unit-count{grid-column:2;color:#78dff0;font-size:9px}
+.unit-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0;padding:10px 0;border-top:1px solid #263d53;border-bottom:1px solid #263d53}
+.unit-stats span{display:flex;justify-content:space-between;gap:6px;color:#829bb4;font-size:8px}.unit-stats b{color:#d5efff;font-size:9px;text-align:right}
+.unit-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9ebbd2;font-size:9px;flex-wrap:wrap}
+.unit-footer .action{font-size:9px}
+@media(max-width:700px){.unit-grid{grid-template-columns:1fr}}
