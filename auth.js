@@ -95,10 +95,25 @@
     if(changedUser){syncEnabled=false;profileLoadedFor=null;}
     showUser(u);
     if(u){
-      if(profileLoadedFor===u.id) return;
-      try{await loadCommanderProfile(u);}
-      catch(e){msg("Profil konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler"),true);}
-    } else msg("Gastmodus: Dein Spielstand bleibt auf diesem Gerät.");
+      if(profileLoadedFor!==u.id){
+        try{await loadCommanderProfile(u);}
+        catch(e){msg("Profil konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler"),true);}
+      }
+      try{
+        const {data:planet,error}=await client.rpc("get_or_create_my_planet");
+        if(error)throw error;
+        if(!planet||typeof planet!=="object")throw new Error("Server hat keinen gültigen Planeten zurückgegeben.");
+        window.PG_SERVER_PLANET=planet;
+        if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(planet);
+        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Deine bisherigen Spielstände bleiben separat erhalten.");
+      }catch(e){
+        msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
+      }
+    } else {
+      window.PG_SERVER_PLANET=null;
+      if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(null);
+      msg("Gastmodus: Dein Spielstand bleibt auf diesem Gerät.");
+    }
   }
   async function authCall(fn){
     try{if(!(await needClient()))return; await fn();}
