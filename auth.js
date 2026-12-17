@@ -159,6 +159,17 @@
   $("signOut").addEventListener("click",()=>authCall(async()=>{
     syncEnabled=false;const {error}=await client.auth.signOut();if(error)throw error;showUser(null);msg("Abgemeldet. Du spielst weiter im Gastmodus.");
   }));
+  window.PG_AUTH = {
+    loadLeaderboard: async () => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      const {data,error}=await client.from("commander_rankings")
+        .select("user_id,building_points,research_points,fleet_points,total_points,updated_at,commander_profiles!inner(commander_name)")
+        .order("total_points",{ascending:false}).order("updated_at",{ascending:true}).limit(100);
+      if(error) throw error;
+      return data||[];
+    }
+  };
+
   // Autosave only after the player explicitly chooses upload or cloud restore.
   setInterval(async()=>{
     if(!client||!user||!syncEnabled)return;
