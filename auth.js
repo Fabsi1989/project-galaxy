@@ -62,10 +62,21 @@
         }
       });
       client.auth.onAuthStateChange((event,session)=>{
-        // INITIAL_SESSION can arrive while getSession() is still restoring storage.
-        // The explicit getSession() result below is authoritative for the first page load.
+        // Ignore the initial empty event: getSession() below is the source of truth at startup.
         if(event==="INITIAL_SESSION") return;
-        setTimeout(()=>onSession(session),0);
+        // A stale SIGNED_OUT/null event must not overwrite a session that is still in storage.
+        setTimeout(async()=>{
+          try{
+            if(!session){
+              const {data,error}=await client.auth.getSession();
+              if(error) throw error;
+              if(data.session){await onSession(data.session);return;}
+            }
+            await onSession(session);
+          }catch(e){
+            msg("Anmeldestatus konnte nicht geprüft werden: "+(e.message||"Unbekannter Fehler"),true);
+          }
+        },0);
       });
     }
     if(!initPromise){
