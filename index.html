@@ -21,6 +21,7 @@
     <div class="resource"><span class="orb deut"></span><div><small>DEUTERIUM</small><b id="deut">0</b><em id="deutRate">+0 / h</em></div></div>
     <div class="resource energy"><span class="orb power"></span><div><small>ENERGIE</small><b id="energy">0 / 0</b><em>Produktion / Bedarf</em></div></div>
   </div>
+  <div class="account-actions"><span id="accountStatus">Gastmodus</span><button class="account-btn" id="accountBtn">Konto</button></div>
   <button class="icon-btn" id="saveBtn" title="Spielstand speichern">↥</button>
 </header>
 <div class="layout">
@@ -38,8 +39,32 @@
 <main id="main"></main>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="accountModal" hidden>
+  <section class="account-modal">
+    <button class="modal-close" id="closeAccount" aria-label="Schließen">×</button>
+    <div class="eyebrow">COMMANDER IDENTITY</div>
+    <h2>Spielerkonto</h2>
+    <p class="sub">Spiele als Gast oder sichere deinen Fortschritt in der Cloud.</p>
+    <div id="authSignedOut">
+      <label>E-Mail-Adresse<input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de"></label>
+      <label>Passwort<input id="authPassword" type="password" autocomplete="current-password" placeholder="Mindestens 8 Zeichen"></label>
+      <div class="auth-buttons"><button class="action" id="emailSignIn">Anmelden</button><button class="action muted-action" id="emailSignUp">Konto erstellen</button></div>
+      <div class="auth-divider">ODER WEITER MIT</div>
+      <div class="auth-buttons"><button class="action muted-action" id="googleSignIn">Google</button><button class="action muted-action" id="appleSignIn">Apple</button></div>
+    </div>
+    <div id="authSignedIn" hidden>
+      <div class="signed-user" id="signedUser"></div>
+      <div class="auth-buttons"><button class="action" id="cloudUpload">Lokalen Spielstand hochladen</button><button class="action muted-action" id="cloudDownload">Cloud-Spielstand laden</button></div>
+      <button class="action muted-action full-action" id="signOut">Abmelden</button>
+    </div>
+    <div id="authMessage" class="auth-message">Gastmodus: Dein Spielstand bleibt auf diesem Gerät.</div>
+  </section>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="game.js"></script>
+<script src="auth.js"></script>
+</div>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.warn));

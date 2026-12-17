@@ -1,7 +1,7 @@
-const CACHE_NAME = "project-galaxy-v02";
+const CACHE_NAME = "project-galaxy-v03";
 const APP_FILES = [
   "./", "./index.html", "./style.css", "./game.js",
-  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"
+  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./config.js", "./auth.js"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));

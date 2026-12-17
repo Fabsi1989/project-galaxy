@@ -84,3 +84,14 @@ $("saveBtn").addEventListener("click",save);
 $("resetBtn").addEventListener("click",()=>{if(confirm("Wirklich den gesamten Spielstand löschen?")){state=fresh();saveSilent();switchTab("overview");toast("Neues Imperium gestartet.");}});
 setInterval(()=>{tick();saveSilent()},1000);
 render();
+window.PG_GAME = {
+  getState: () => JSON.parse(JSON.stringify(state)),
+  setState: (next) => {
+    if (!next || typeof next !== "object") throw new Error("Ungültiger Spielstand.");
+    state = { ...fresh(), ...next };
+    state.last = Number(state.last) || Date.now();
+    saveSilent();
+    render();
+  },
+  saveLocal: () => saveSilent()
+};
