@@ -126,3 +126,6 @@
 .landing-version{position:absolute;z-index:1;bottom:20px;color:#526b84;font:9px Orbitron,sans-serif;letter-spacing:2px}
 .landing-hidden{display:none}
 @media(max-width:560px){.landing-content{padding:32px 20px}.landing-actions{grid-template-columns:1fr}.landing-content h1{letter-spacing:1px}.landing-description{font-size:12px}}
+
+/* Keep the account dialog above the landing screen. */
+.modal-backdrop{z-index:60}
