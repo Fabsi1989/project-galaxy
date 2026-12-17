@@ -207,3 +207,6 @@
 
 /* Planetary defense artwork */
 .defense-unit .unit-head{grid-template-columns:minmax(0,1fr)}.defense-art{grid-column:1/-1;width:100%;height:145px;overflow:hidden;border:1px solid #3b526c;border-radius:10px;background:#071321;margin-bottom:5px}.defense-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%}.defense-unit .unit-count{grid-column:1}@media(max-width:560px){.defense-art{height:125px}}
+
+/* Technology artwork cards */
+.tech-node{overflow:hidden}.tech-art{width:100%;height:118px;margin:0 0 12px;border:1px solid #28516d;border-radius:9px;overflow:hidden;background:#071321}.tech-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;transition:filter .25s,opacity .25s}.tech-locked .tech-art img{filter:grayscale(.8) brightness(.42) saturate(.55)}.tech-unlocked .tech-art img,.tech-active .tech-art img,.tech-maxed .tech-art img{filter:none;opacity:1}.tech-active .tech-art{border-color:#55e8ff;box-shadow:0 0 16px #27cfff55}.tech-maxed .tech-art{border-color:#ffc45a;box-shadow:0 0 16px #ffc45a44}@media(max-width:620px){.tech-art{height:100px}}
