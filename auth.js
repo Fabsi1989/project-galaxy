@@ -89,6 +89,20 @@
     await initPromise;
     return true;
   }
+  let collectingServerResources=false;
+  async function collectServerResources(){
+    if(!user||collectingServerResources)return null;
+    collectingServerResources=true;
+    try{
+      const {data,error}=await client.rpc("collect_my_planet_resources");
+      if(error)throw error;
+      if(!data||typeof data!=="object")throw new Error("Der Server hat keine gültigen Ressourcendaten zurückgegeben.");
+      window.PG_SERVER_PLANET=data;
+      window.PG_GAME?.setServerPlanet?.(data);
+      return data;
+    }finally{collectingServerResources=false;}
+  }
+
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
@@ -105,7 +119,8 @@
         if(!planet||typeof planet!=="object")throw new Error("Server hat keinen gültigen Planeten zurückgegeben.");
         window.PG_SERVER_PLANET=planet;
         if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(planet);
-        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Deine bisherigen Spielstände bleiben separat erhalten.");
+        const economy=await collectServerResources();
+        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Server-Ressourcen wurden aktualisiert.");
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
       }
@@ -186,6 +201,7 @@
     syncEnabled=false;const {error}=await client.auth.signOut();if(error)throw error;showUser(null);msg("Abgemeldet. Du spielst weiter im Gastmodus.");
   }));
   window.PG_AUTH = {
+    collectServerResources: collectServerResources,
     loadGalaxyDirectory: async () => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       if(!user) throw new Error("Bitte melde dich mit einem Spielerkonto an.");
@@ -204,6 +220,13 @@
       return {rows:data||[],currentUserId};
     }
   };
+
+  // Collect server resources once per minute while the commander is signed in.
+  setInterval(async()=>{
+    if(!client||!user)return;
+    try{await collectServerResources();}
+    catch(e){msg("Server-Wirtschaft konnte nicht aktualisiert werden: "+(e.message||"Unbekannter Fehler"),true);}
+  },60000);
 
   // Autosave only after the player explicitly chooses upload or cloud restore.
   setInterval(async()=>{
