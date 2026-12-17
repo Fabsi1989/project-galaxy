@@ -210,3 +210,37 @@
 
 /* Technology artwork cards */
 .tech-node{overflow:hidden}.tech-art{width:100%;height:118px;margin:0 0 12px;border:1px solid #28516d;border-radius:9px;overflow:hidden;background:#071321}.tech-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;transition:filter .25s,opacity .25s}.tech-locked .tech-art img{filter:grayscale(.8) brightness(.42) saturate(.55)}.tech-unlocked .tech-art img,.tech-active .tech-art img,.tech-maxed .tech-art img{filter:none;opacity:1}.tech-active .tech-art{border-color:#55e8ff;box-shadow:0 0 16px #27cfff55}.tech-maxed .tech-art{border-color:#ffc45a;box-shadow:0 0 16px #ffc45a44}@media(max-width:620px){.tech-art{height:100px}}
+
+
+/* OGame-style galaxy system view */
+.galaxy-controls{margin-bottom:18px}
+.galaxy-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.galaxy-search label{display:grid;gap:6px;color:var(--muted);font-size:10px;letter-spacing:.5px}
+.galaxy-search input{width:110px;max-width:100%;background:#081321;border:1px solid #29425a;border-radius:8px;color:#e5f3ff;padding:10px;font:600 13px Orbitron}
+.galaxy-system-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}
+.galaxy-system-nav>b{font:600 11px Orbitron;color:#bdeeff;text-align:center}
+.galaxy-position-list{display:grid;gap:7px}
+.galaxy-position{display:grid;grid-template-columns:32px 42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 12px;border:1px solid #20384e;border-radius:9px;background:#0a1726;min-height:62px}
+.galaxy-position.player-self{border-color:#286b7c;background:linear-gradient(90deg,#103144,#0a1726)}
+.galaxy-position.galaxy-empty{opacity:.68}
+.position-no{font:600 13px Orbitron;color:#8da9c2;text-align:center}
+.position-planet{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#b1e6ff,#3479a8 42%,#142c4d 76%);box-shadow:0 0 16px #3ca7d455;color:#d9f7ff;font-size:17px}
+.position-planet.empty-planet{background:#101d2b;border:1px dashed #38516a;box-shadow:none;color:#60758b}
+.position-info{min-width:0}
+.position-info>b{display:block;color:#e1efff;font-size:11px;overflow-wrap:anywhere}
+.position-info small{display:block;color:#91a9c2;font-size:9px;margin-top:4px}
+.position-coords,.position-status{font:10px Orbitron;color:#8ba5bd;white-space:nowrap}
+.position-status{font-size:8px;letter-spacing:.6px}
+.moon-icon{font-size:12px;margin-left:5px}
+@media(max-width:560px){
+ .galaxy-search{display:grid;grid-template-columns:1fr 1fr}
+ .galaxy-search label{min-width:0}
+ .galaxy-search input{width:100%}
+ .galaxy-search button{grid-column:1/-1;width:100%}
+ .galaxy-system-nav{flex-wrap:wrap}
+ .galaxy-system-nav>b{order:-1;width:100%}
+ .galaxy-system-nav button{flex:1;white-space:normal}
+ .galaxy-position{grid-template-columns:24px 34px minmax(0,1fr);gap:8px;padding:8px}
+ .position-planet{width:32px;height:32px}
+ .position-coords,.position-status{grid-column:3;text-align:left;font-size:8px}
+}
