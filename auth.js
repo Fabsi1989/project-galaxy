@@ -202,6 +202,16 @@
   }));
   window.PG_AUTH = {
     collectServerResources: collectServerResources,
+    renamePlanet: async (name) => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      if(!user) throw new Error("Bitte melde dich mit deinem Spielerkonto an.");
+      const {data,error}=await client.rpc("rename_my_planet",{p_new_name:name});
+      if(error) throw error;
+      if(!data||typeof data!=="object") throw new Error("Der Server hat keine gültigen Planetendaten zurückgegeben.");
+      window.PG_SERVER_PLANET=data;
+      window.PG_GAME?.setServerPlanet?.(data);
+      return data;
+    },
     loadGalaxyDirectory: async () => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       if(!user) throw new Error("Bitte melde dich mit einem Spielerkonto an.");
