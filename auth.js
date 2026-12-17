@@ -59,11 +59,10 @@
           persistSession:true,
           autoRefreshToken:true,
           detectSessionInUrl:true,
-          storageKey:"project-galaxy-auth"
         }
       });
       client.auth.onAuthStateChange((_event,session)=>{
-        // Keep auth callbacks short; profile/database work runs outside the callback.
+        // Supabase restores the existing browser session using its standard project storage key.
         setTimeout(()=>onSession(session),0);
       });
     }
