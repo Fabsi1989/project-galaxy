@@ -79,8 +79,19 @@ function renderRanking(){
   '<div class="card span-4"><div class="rank-icon">⌘</div><h3>FORSCHUNG</h3><div class="rank-category-points">'+fmt(p.researchPoints)+'</div><p class="sub">Punkte aus erforschten Technologien</p></div>'+
   '<div class="card span-4"><div class="rank-icon">✧</div><h3>FLOTTE</h3><div class="rank-category-points">'+fmt(p.fleetPoints)+'</div><p class="sub">Punkte aus gebauten Schiffen</p></div>'+
   '<div class="card span-12"><h3>RANGSTUFEN</h3>'+tiers.map(([points,name])=>'<div class="statline '+(p.rank===name?"rank-current":"")+'"><span>'+name+'</span><b>'+fmt(points)+' Punkte</b></div>').join("")+'</div></div>'+
-  '<div class="notice rank-notice">Diese Wertung ist Version 1.0 und wird aus deinem aktuellen Spielstand im Browser berechnet. Sie ist noch keine globale, manipulationssichere Rangliste. Die globale Rangliste folgt nach der serverseitigen Absicherung.</div>';
+  '<div class="card global-ranking-card"><h3>🌐 GLOBALE KOMMANDANTEN-RANGLISTE</h3><div id="globalRanking" class="global-ranking-list"><div class="empty">Rangliste wird geladen …</div></div></div>'+
+  '<div class="notice rank-notice">Deine persönliche Wertung wird lokal berechnet. Die globale Rangliste zeigt nur Spieler, deren Rangpunkte bereits sicher auf dem Server hinterlegt wurden.</div>';
+  const target=$("globalRanking");
+  if(window.PG_AUTH?.loadLeaderboard){
+    window.PG_AUTH.loadLeaderboard().then(rows=>{
+      if(!target.isConnected)return;
+      if(!rows.length){target.innerHTML='<div class="empty">Noch keine veröffentlichten Ranglisten-Einträge. Die sichere Punkteübermittlung wird als Nächstes eingerichtet.</div>';return;}
+      const rankFor=points=>{const levels=[[50000,"Galaktischer Legat"],[10000,"Großadmiral"],[2000,"Admiral"],[500,"Kommandant"],[100,"Leutnant"],[0,"Kadett"]];return levels.find(x=>points>=x[0])[1];};
+      target.innerHTML=rows.map((row,index)=>'<div class="global-rank-row"><span class="global-rank-place">#'+(index+1)+'</span><span class="global-rank-name">'+escapeHtml(row.commander_profiles.commander_name)+'</span><span class="global-rank-title">'+rankFor(Number(row.total_points))+'</span><b>'+fmt(Number(row.total_points))+' P</b></div>').join("");
+    }).catch(error=>{if(target.isConnected)target.innerHTML='<div class="empty">Rangliste konnte nicht geladen werden: '+escapeHtml(error.message||"Unbekannter Fehler")+'</div>';});
+  }else target.innerHTML='<div class="empty">Konto-Dienst wird initialisiert. Bitte Seite neu laden.</div>';
 }
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function renderOverview(){const r=rates();$("main").innerHTML=head("PLANETARY OVERVIEW","Aurelia Prime","Heimatkolonie · Galaxie 1 / System 001 / Planet 01")+`
 <div class="planet-hero"><div class="hero-stats"><span>◉ HABITABILITÄT&nbsp; 92%</span><span>⌖ SICHERHEIT&nbsp; STABIL</span></div><div class="hero-copy"><div class="eyebrow">HEIMATPLANET · TERRANISCH</div><h2>AURELIA PRIME</h2><p>Dein Imperium beginnt hier. Baue, erforsche und expandiere.</p></div></div>
 <div class="grid">
