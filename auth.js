@@ -61,8 +61,10 @@
           detectSessionInUrl:true,
         }
       });
-      client.auth.onAuthStateChange((_event,session)=>{
-        // Supabase restores the existing browser session using its standard project storage key.
+      client.auth.onAuthStateChange((event,session)=>{
+        // INITIAL_SESSION can arrive while getSession() is still restoring storage.
+        // The explicit getSession() result below is authoritative for the first page load.
+        if(event==="INITIAL_SESSION") return;
         setTimeout(()=>onSession(session),0);
       });
     }
