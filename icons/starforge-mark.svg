@@ -1,17 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <radialGradient id="planet" cx="32%" cy="25%" r="75%"><stop offset="0" stop-color="#b9f5ff"/><stop offset=".28" stop-color="#3b9bc9"/><stop offset=".68" stop-color="#145078"/><stop offset="1" stop-color="#07172c"/></radialGradient>
- <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7fbff"/><stop offset=".35" stop-color="#45e4ff"/><stop offset=".7" stop-color="#397cff"/><stop offset="1" stop-color="#d28cff"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <clipPath id="disc"><circle cx="256" cy="248" r="118"/></clipPath>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#020713"/><stop offset="1" stop-color="#090d24"/></linearGradient>
+ <radialGradient id="space"><stop stop-color="#32165e" stop-opacity=".8"/><stop offset="1" stop-color="#070b18" stop-opacity="0"/></radialGradient>
+ <radialGradient id="planet" cx="30%" cy="24%" r="80%"><stop stop-color="#e0fbff"/><stop offset=".18" stop-color="#70d8ff"/><stop offset=".5" stop-color="#226caa"/><stop offset=".82" stop-color="#102d59"/><stop offset="1" stop-color="#050f24"/></radialGradient>
+ <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2ffff"/><stop offset=".28" stop-color="#3ce8ff"/><stop offset=".62" stop-color="#267bff"/><stop offset="1" stop-color="#d78cff"/></linearGradient>
+ <linearGradient id="type" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#aeeeff"/><stop offset="1" stop-color="#3287ce"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="disc"><circle cx="256" cy="214" r="115"/></clipPath>
 </defs>
-<circle cx="256" cy="248" r="118" fill="url(#planet)"/>
-<g clip-path="url(#disc)" opacity=".34" fill="none" stroke="#b8efff" stroke-width="10">
- <path d="M110 205 Q255 150 400 205"/><path d="M115 260 Q255 220 395 260"/><path d="M130 315 Q260 278 382 315"/>
-</g>
-<ellipse cx="256" cy="258" rx="226" ry="76" transform="rotate(-18 256 258)" fill="none" stroke="#071a30" stroke-width="30"/>
-<ellipse cx="256" cy="258" rx="226" ry="76" transform="rotate(-18 256 258)" fill="none" stroke="url(#ring)" stroke-width="13" filter="url(#glow)"/>
-<path d="M40 315 Q140 370 250 356 Q390 339 472 245" fill="none" stroke="#9cefff" stroke-width="4" opacity=".8"/>
-<circle cx="256" cy="248" r="118" fill="none" stroke="#b9f5ff" stroke-opacity=".45" stroke-width="2"/>
-<path d="M256 62l10 25 25 10-25 10-10 25-10-25-25-10 25-10z" fill="#d9faff" filter="url(#glow)"/>
+<rect width="512" height="512" rx="88" fill="url(#bg)"/>
+<circle cx="256" cy="220" r="245" fill="url(#space)"/>
+<g fill="#b9eaff" opacity=".8"><circle cx="76" cy="92" r="2"/><circle cx="424" cy="103" r="2"/><circle cx="113" cy="193" r="1.7"/><circle cx="390" cy="180" r="1.6"/><circle cx="155" cy="54" r="1.4"/><circle cx="350" cy="58" r="1.6"/><circle cx="54" cy="260" r="1.4"/><circle cx="455" cy="270" r="1.7"/></g>
+<circle cx="256" cy="214" r="115" fill="url(#planet)"/>
+<g clip-path="url(#disc)" opacity=".42" fill="none" stroke="#c5f3ff" stroke-width="9"><path d="M118 160q138-80 275 0"/><path d="M110 218q150-65 290 0"/><path d="M125 276q135-58 264 0"/></g>
+<ellipse cx="256" cy="225" rx="220" ry="70" transform="rotate(-17 256 225)" fill="none" stroke="#08152b" stroke-width="27"/>
+<ellipse cx="256" cy="225" rx="220" ry="70" transform="rotate(-17 256 225)" fill="none" stroke="url(#ring)" stroke-width="11" filter="url(#glow)"/>
+<path d="M45 282q98 57 210 42t207-101" fill="none" stroke="#9ef3ff" stroke-width="3" opacity=".85"/>
+<circle cx="256" cy="214" r="115" fill="none" stroke="#a8ecff" stroke-opacity=".55" stroke-width="2"/>
+<path d="M256 42l10 26 26 10-26 10-10 26-10-26-26-10 26-10z" fill="#e5fbff" filter="url(#glow)"/>
+<path d="M55 355h402" stroke="#41dfff" stroke-width="2" opacity=".5"/>
+<text x="256" y="414" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="-2" fill="url(#type)" stroke="#071a34" stroke-width="2" paint-order="stroke">STARFORGE</text>
+<text x="256" y="448" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="5" fill="#8bdfff">BUILD YOUR GALAXY</text>
 </svg>
