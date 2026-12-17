@@ -163,16 +163,36 @@ saveSilent();render();});
 function saveSilent(){state.last=Date.now();localStorage.setItem("pg_save",JSON.stringify(state));}
 $("saveBtn").addEventListener("click",save);
 $("resetBtn").addEventListener("click",()=>{if(confirm("Wirklich den gesamten Spielstand löschen?")){state=fresh();saveSilent();switchTab("overview");toast("Neues Imperium gestartet.");}});
-setInterval(()=>{tick();saveSilent()},1000);
-render();
+// Expose the game API before the first render so account callbacks can never
+// encounter an undefined PG_GAME object, even if a view fails to render.
 window.PG_GAME = {
   getState: () => JSON.parse(JSON.stringify(state)),
   setState: (next) => {
     if (!next || typeof next !== "object") throw new Error("Ungültiger Spielstand.");
-    state = { ...fresh(), ...next };
+    const base=fresh();
+    state = {
+      ...base,...next,
+      buildings:{...base.buildings,...(next.buildings||{})},
+      ships:{...base.ships,...(next.ships||{})},
+      research:{...base.research,...(next.research||{})},
+      queues:{
+        building:Array.isArray(next.queues?.building)?next.queues.building:[],
+        research:Array.isArray(next.queues?.research)?next.queues.research:[],
+        shipyard:Array.isArray(next.queues?.shipyard)?next.queues.shipyard:[]
+      },
+      missions:Array.isArray(next.missions)?next.missions:[],
+      battleLog:Array.isArray(next.battleLog)?next.battleLog:[]
+    };
     state.last = Number(state.last) || Date.now();
     saveSilent();
     render();
   },
   saveLocal: () => saveSilent()
 };
+setInterval(()=>{tick();saveSilent()},1000);
+try { render(); }
+catch(error) {
+  console.error("PROJECT GALAXY render error:",error);
+  const main=$("main");
+  if(main) main.innerHTML='<div class="notice" style="margin:24px">Die Spieloberfläche konnte nicht vollständig geladen werden. Bitte lade die Seite neu. Technischer Fehler: '+escapeHtml(error?.message||String(error))+'</div>';
+}
