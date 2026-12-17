@@ -1,4 +1,4 @@
-const CACHE_NAME = "project-galaxy-v21";
+const CACHE_NAME = "project-galaxy-v22";
 const APP_FILES = [
   "./", "./index.html", "./style.css", "./game.js",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./config.js", "./auth.js"
