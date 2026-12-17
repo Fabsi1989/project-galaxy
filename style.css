@@ -25,3 +25,12 @@
 .rank-icon{font-size:21px;color:var(--cyan);margin-bottom:9px}
 .rank-current{background:#102b3c;color:#b9f4ff}
 .rank-notice{margin-top:14px}
+
+.global-ranking-card{margin-top:14px}
+.global-ranking-list{display:flex;flex-direction:column;gap:0}
+.global-rank-row{display:grid;grid-template-columns:42px minmax(100px,1fr) minmax(110px,auto) auto;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px solid #203044;font-size:11px}
+.global-rank-place{color:#7fdff2;font:700 12px Orbitron}
+.global-rank-name{color:#e4f4ff;font-weight:700;overflow-wrap:anywhere}
+.global-rank-title{color:#91a9c2}
+.global-rank-row b{color:#c3f4ff;text-align:right}
+@media(max-width:600px){.global-rank-row{grid-template-columns:30px minmax(90px,1fr) auto;gap:7px}.global-rank-title{display:none}}
