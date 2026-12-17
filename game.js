@@ -58,6 +58,29 @@ function researchCost(r){return {metal:Math.floor(r[3]*Math.pow(1.8,state.resear
 function shipCost(s){return {metal:s[4],crystal:s[5],deut:s[6]}}
 function btn(label,action,disabled=false,extra=""){return `<button class="action ${extra}" data-action="${action}" ${disabled?"disabled":""}>${label}</button>`}
 function head(kicker,title,sub,tag="COMMAND CENTER"){return `<div class="page-head"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div><span class="tag">${tag}</span></div>`}
+// Commander ranking: one point per 1,000 resources invested in buildings, research and ships.
+function rankingScore(){
+  let bRes=0,rRes=0,fRes=0;
+  for(const [id] of BUILDINGS){const base=COSTS[id],count=level(id);for(let lv=0;lv<count;lv++){const factor=Math.pow(1.55,lv);bRes+=Object.values(base).reduce((sum,value)=>sum+Math.floor(value*factor),0);}}
+  for(const r of RESEARCH){const count=state.research[r[0]]||0;for(let lv=0;lv<count;lv++){const factor=Math.pow(1.8,lv);rRes+=Math.floor(r[3]*factor)+Math.floor(r[4]*factor)+Math.floor(r[5]*factor);}}
+  for(const ship of SHIPS) fRes+=(state.ships[ship[0]]||0)*(ship[4]+ship[5]+ship[6]);
+  const buildingPoints=Math.floor(bRes/1000),researchPoints=Math.floor(rRes/1000),fleetPoints=Math.floor(fRes/1000),total=buildingPoints+researchPoints+fleetPoints;
+  const ranks=[[0,"Kadett"],[100,"Leutnant"],[500,"Kommandant"],[2000,"Admiral"],[10000,"Großadmiral"],[50000,"Galaktischer Legat"]];
+  let rank=ranks[0][1],next=ranks[1],previous=0;
+  for(let i=0;i<ranks.length;i++){if(total>=ranks[i][0]){rank=ranks[i][1];previous=ranks[i][0];next=ranks[i+1]||null;}}
+  return {buildingPoints,researchPoints,fleetPoints,total,rank,next,previous};
+}
+function renderRanking(){
+  const p=rankingScore(),pct=p.next?Math.max(0,Math.min(100,(p.total-p.previous)/(p.next[0]-p.previous)*100)):100;
+  const tiers=[[0,"Kadett"],[100,"Leutnant"],[500,"Kommandant"],[2000,"Admiral"],[10000,"Großadmiral"],[50000,"Galaktischer Legat"]];
+  $("main").innerHTML=head("COMMANDER RANKING","Kommandantenrang","Dein Fortschritt gemessen an investierten Ressourcen.","RANGSYSTEM 1.0")+
+  '<div class="rank-hero card"><div class="eyebrow">AKTUELLER RANG</div><div class="rank-name">'+p.rank+'</div><div class="rank-points">'+fmt(p.total)+' <span>RANGPUNKTE</span></div><div class="rank-next">'+(p.next?("Noch "+fmt(p.next[0]-p.total)+" Punkte bis "+p.next[1]):"Höchster Rang erreicht")+'</div><div class="progress rank-progress"><span style="width:'+pct+'%"></span></div></div>'+
+  '<div class="grid rank-grid"><div class="card span-4"><div class="rank-icon">▦</div><h3>GEBÄUDE</h3><div class="rank-category-points">'+fmt(p.buildingPoints)+'</div><p class="sub">Punkte aus investierten Baukosten</p></div>'+
+  '<div class="card span-4"><div class="rank-icon">⌘</div><h3>FORSCHUNG</h3><div class="rank-category-points">'+fmt(p.researchPoints)+'</div><p class="sub">Punkte aus erforschten Technologien</p></div>'+
+  '<div class="card span-4"><div class="rank-icon">✧</div><h3>FLOTTE</h3><div class="rank-category-points">'+fmt(p.fleetPoints)+'</div><p class="sub">Punkte aus gebauten Schiffen</p></div>'+
+  '<div class="card span-12"><h3>RANGSTUFEN</h3>'+tiers.map(([points,name])=>'<div class="statline '+(p.rank===name?"rank-current":"")+'"><span>'+name+'</span><b>'+fmt(points)+' Punkte</b></div>').join("")+'</div></div>'+
+  '<div class="notice rank-notice">Diese Wertung ist Version 1.0 und wird aus deinem aktuellen Spielstand im Browser berechnet. Sie ist noch keine globale, manipulationssichere Rangliste. Die globale Rangliste folgt nach der serverseitigen Absicherung.</div>';
+}
 function renderOverview(){const r=rates();$("main").innerHTML=head("PLANETARY OVERVIEW","Aurelia Prime","Heimatkolonie · Galaxie 1 / System 001 / Planet 01")+`
 <div class="planet-hero"><div class="hero-stats"><span>◉ HABITABILITÄT&nbsp; 92%</span><span>⌖ SICHERHEIT&nbsp; STABIL</span></div><div class="hero-copy"><div class="eyebrow">HEIMATPLANET · TERRANISCH</div><h2>AURELIA PRIME</h2><p>Dein Imperium beginnt hier. Baue, erforsche und expandiere.</p></div></div>
 <div class="grid">
@@ -71,7 +94,7 @@ function renderShipyard(){$("main").innerHTML=head("FLEET PRODUCTION","Raumschif
 function renderFleet(){$("main").innerHTML=head("FLEET COMMAND","Flotte","Alle verfügbaren Schiffe deiner Kolonie.","HANGAR")+`<div class="item-list">${SHIPS.map(s=>`<div class="item"><div class="item-icon">${s[2]}</div><div class="item-info"><b>${s[1]}</b><small>${s[3]}</small></div><div class="item-meta"><b>${state.ships[s[0]]||0} Einheiten</b></div></div>`).join("")}</div>`}
 const NPCS=[["npc1","Freie Händler","Friedlich","merchant"],["npc2","Verlassene Förderstation","Rohstoffziel","neutral"],["npc3","Piratenaußenposten","Feindlich","hostile"],["npc4","Korsarenflotte","Feindlich","hostile"],["npc5","Forschungs-Satellit","Friedlich","merchant"],["npc6","Plündererbasis","Feindlich","hostile"],["npc7","Alte Bergbaukolonie","Rohstoffziel","neutral"],["npc8","Söldnerstützpunkt","Feindlich","hostile"],["npc9","Versorgungskonvoi","Friedlich","merchant"],["npc10","Dunkle Signalquelle","Unbekannt","hostile"]];
 function renderGalaxy(){$("main").innerHTML=head("DEEP SPACE NETWORK","Galaxie 1","Erkunde dein Sternensystem und sende Missionen aus.","SEKTOR 001")+`<div class="notice">Missionen benötigen mindestens einen verfügbaren Jäger. In diesem Prototyp werden Missionen sofort aufgelöst. Später ergänzen wir Flugzeiten, Rückkehr und echte Kampfberichte.</div><div class="section-title">SYSTEM 001 · KONTAKTÜBERSICHT</div><div class="galaxy-grid">${NPCS.map((n,i)=>`<div class="system ${n[3]==="hostile"?"hostile":""}"><div class="planet-dot"></div><b>${n[1]}</b><small>${n[2]} · 1:001:${String(i+2).padStart(2,"0")}</small><div style="margin-top:10px">${btn(n[3]==="hostile"?"Angreifen":n[3]==="merchant"?"Handeln":"Erkunden","mission:"+n[0],n[3]==="hostile"?(state.ships.fighter||0)<1:false,"muted-action")}</div></div>`).join("")}</div><div class="section-title">LETZTE EREIGNISSE</div><div class="card">${state.battleLog.length?state.battleLog.slice(-5).reverse().map(x=>`<div class="statline"><span>${x}</span><b>✓</b></div>`).join(""):'<div class="empty">Noch keine Missionsberichte vorhanden.</div>'}</div>`}
-function render(){renderResources();({overview:renderOverview,buildings:renderBuildings,research:renderResearch,shipyard:renderShipyard,fleet:renderFleet,galaxy:renderGalaxy}[currentTab]||renderOverview)()}
+function render(){renderResources();({overview:renderOverview,buildings:renderBuildings,research:renderResearch,shipyard:renderShipyard,fleet:renderFleet,galaxy:renderGalaxy,ranking:renderRanking}[currentTab]||renderOverview)()}
 function switchTab(tab){currentTab=tab;document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===tab));render()}
 document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>switchTab(n.dataset.tab)));
 $("main").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a.startsWith("tab:"))return switchTab(a.split(":")[1]);if(a.startsWith("build:")){const id=a.split(":")[1],c=buildingCost(id);if(!canPay(c))return toast("Nicht genügend Ressourcen.");pay(c);state.buildings[id]=(state.buildings[id]||0)+1;toast("Gebäude erfolgreich ausgebaut.");}
