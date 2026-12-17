@@ -9,10 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="Project Galaxy">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>PROJECT GALAXY</title><link rel="stylesheet" href="style.css?v=32">
+<title>PROJECT GALAXY</title><link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
-<div class="app">\n<div class="landing-screen" id="landingScreen">
+<div class="app">
+<div class="landing-screen" id="landingScreen">
   <div class="landing-stars"></div>
   <div class="landing-content">
     <div class="landing-brand-mark">✦</div>
@@ -88,8 +89,14 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="game.js?v=29"></script>
-<script src="auth.js"></script>\n<script>\n  const landing=document.getElementById("landingScreen");\n  window.PG_ENTER_GAME=()=>{landing?.classList.add("landing-hidden");document.getElementById("accountModal")?.setAttribute("hidden","");};\n  document.getElementById("landingGuest").addEventListener("click",()=>window.PG_ENTER_GAME());\n  document.getElementById("landingLogin").addEventListener("click",()=>document.getElementById("accountBtn").click());\n</script>
+<script src="game.js?v=30"></script>
+<script src="auth.js"></script>
+<script>
+  const landing=document.getElementById("landingScreen");
+  window.PG_ENTER_GAME=()=>{landing?.classList.add("landing-hidden");document.getElementById("accountModal")?.setAttribute("hidden","");};
+  document.getElementById("landingGuest").addEventListener("click",()=>window.PG_ENTER_GAME());
+  document.getElementById("landingLogin").addEventListener("click",()=>document.getElementById("accountBtn").click());
+</script>
 </div>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
