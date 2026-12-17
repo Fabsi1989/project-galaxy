@@ -186,6 +186,13 @@
     syncEnabled=false;const {error}=await client.auth.signOut();if(error)throw error;showUser(null);msg("Abgemeldet. Du spielst weiter im Gastmodus.");
   }));
   window.PG_AUTH = {
+    loadGalaxyDirectory: async () => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      if(!user) throw new Error("Bitte melde dich mit einem Spielerkonto an.");
+      const {data,error}=await client.rpc("get_galaxy_directory");
+      if(error) throw error;
+      return Array.isArray(data)?data:[];
+    },
     loadLeaderboard: async () => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       const {data:sessionData}=await client.auth.getSession();
