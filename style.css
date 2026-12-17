@@ -69,3 +69,12 @@
 .tech-node .action:disabled{opacity:.42}
 @media(max-width:900px){.tech-tree{grid-template-columns:repeat(7,220px)}}
 @media(max-width:560px){.tech-summary{grid-template-columns:1fr}.tech-tree{grid-template-columns:repeat(7,210px)}}
+
+.building-item{align-items:flex-start}
+.building-metrics{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;padding-top:8px;border-top:1px solid #20384e;color:#91a9c2;font-size:9px;line-height:1.45}
+.building-metrics span{display:block}
+.building-metrics b{color:#c6f4ff;font-size:10px}
+.building-metrics small{flex-basis:100%;font-size:8px;color:#718ba5}
+.tech-level{line-height:1.8}
+.tech-cost small{display:block;color:#718ba5;font-size:7px;letter-spacing:.8px;margin-bottom:3px}
+@media(max-width:560px){.building-metrics{display:grid;grid-template-columns:1fr}}
