@@ -109,7 +109,7 @@ function ratesForBuilding(id,next=false){
  const power=(lv.solar||0)*28+(lv.fusion||0)*180;
  const need=(lv.metalMine||0)*10+(lv.crystalMine||0)*12+(lv.deutMine||0)*18+(lv.fusion||0)*8;
  const ratio=need?Math.min(1,power/need):1;
- return {metal:(lv.metalMine||0)*30*ratio,crystal:(lv.crystalMine||0)*18*ratio,deut:(lv.deutMine||0)*10*ratio,power,need,ratio};
+ return {metal:(lv.metalMine||0)*60*ratio,crystal:(lv.crystalMine||0)*36*ratio,deut:(lv.deutMine||0)*20*ratio,power,need,ratio};
 }
 function buildingMetrics(id){
  const now=ratesForBuilding(id,false),next=ratesForBuilding(id,true),capsNow=caps(),lv=level(id);
@@ -127,7 +127,7 @@ function buildingMetrics(id){
  const effects={robot:"Verkürzt Bauzeiten (derzeitiger Bonus wird bei der Bauzeitberechnung berücksichtigt).",shipyard:"Ermöglicht den Schiffsbau und beeinflusst die Werft-Bauzeit.",lab:"Schaltet Forschungen frei und verkürzt Forschungszeiten.",defense:"Verteidigungs-Infrastruktur; konkrete Abwehranlagen folgen im nächsten Ausbauschritt."};
  return '<div class="building-metrics"><span>Aktuelle Stufe: <b>'+lv+'</b></span><span>Nächste Stufe: <b>'+(lv+1)+'</b></span><small>'+(effects[id]||"Keine direkte Rohstoffproduktion pro Stunde.")+'</small></div>';
 }
-function rates(){const power=level("solar")*28+level("fusion")*180;const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;return {metal:level("metalMine")*30*ratio,crystal:level("crystalMine")*18*ratio,deut:level("deutMine")*10*ratio,power,need,ratio}}
+function rates(){const power=level("solar")*28+level("fusion")*180;const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;return {metal:level("metalMine")*60*ratio,crystal:level("crystalMine")*36*ratio,deut:level("deutMine")*20*ratio,power,need,ratio}}
 function caps(){return {metal:5000+level("metalStore")*5000,crystal:5000+level("crystalStore")*5000,deut:5000+level("deutTank")*5000}}
 function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.last)/3600000));const r=rates(),c=caps();["metal","crystal","deut"].forEach(k=>state[k]=Math.min(c[k],state[k]+r[k]*hours));state.last=now;processQueues(now);processMissions(now);renderResources();if(["overview","buildings","research","shipyard","fleet","galaxy"].includes(currentTab))render()}
 let currentTab="overview";
