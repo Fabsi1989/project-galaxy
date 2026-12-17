@@ -14,3 +14,14 @@
 .commander-profile code{display:block;overflow-wrap:anywhere;color:#b9eefa;font-size:10px;background:#07111d;border:1px solid #1d3046;border-radius:7px;padding:9px}
 .profile-note{color:#8195ad;font-size:9px;line-height:1.5;margin:9px 0}
 .commander-profile .full-action{margin-top:4px}
+
+.rank-hero{margin-bottom:14px;padding:24px;background:radial-gradient(ellipse at 80% 10%,#16415a,#0c1929 65%);border-color:#28617a}
+.rank-name{font:700 clamp(25px,4vw,38px) Orbitron;color:#c7f7ff;margin:12px 0}
+.rank-points{font:700 clamp(28px,5vw,46px) Orbitron;color:#fff}
+.rank-points span{font:600 10px Inter;letter-spacing:1.5px;color:#8da9c0}
+.rank-next{color:#9cb2c8;font-size:11px;margin-top:8px}
+.rank-progress{height:8px;margin-top:15px}
+.rank-category-points{font:700 28px Orbitron;color:#c4f4ff;margin:8px 0}
+.rank-icon{font-size:21px;color:var(--cyan);margin-bottom:9px}
+.rank-current{background:#102b3c;color:#b9f4ff}
+.rank-notice{margin-top:14px}
