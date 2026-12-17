@@ -82,6 +82,7 @@ function rates(){const power=level("solar")*28+level("fusion")*180;const need=le
 function caps(){return {metal:5000+level("metalStore")*5000,crystal:5000+level("crystalStore")*5000,deut:5000+level("deutTank")*5000}}
 function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.last)/3600000));const r=rates(),c=caps();["metal","crystal","deut"].forEach(k=>state[k]=Math.min(c[k],state[k]+r[k]*hours));state.last=now;processQueues(now);processMissions(now);renderResources();if(["overview","buildings","research","shipyard","fleet","galaxy"].includes(currentTab))render()}
 let currentTab="overview";
+let serverPlanet=null;
 function renderResources(){const r=rates();$("metal").textContent=fmt(state.metal);$("crystal").textContent=fmt(state.crystal);$("deut").textContent=fmt(state.deut);$("metalRate").textContent="+"+fmt(r.metal)+ " / h";$("crystalRate").textContent="+"+fmt(r.crystal)+" / h";$("deutRate").textContent="+"+fmt(r.deut)+" / h";$("energy").textContent=fmt(r.power)+" / "+fmt(r.need);$("buildCount").textContent=Object.values(state.buildings).reduce((a,b)=>a+b,0)}
 function costText(c){return Object.entries(c).filter(([k,v])=>v>0).map(([k,v])=>({metal:"M",crystal:"K",deut:"D"}[k]+" "+fmt(v))).join(" · ")}
 function canPay(c){return Object.entries(c).every(([k,v])=>state[k]>=v)}
@@ -133,7 +134,7 @@ function renderRanking(){
   }else target.innerHTML='<div class="empty">Konto-Dienst wird initialisiert. Bitte Seite neu laden.</div>';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
-function renderOverview(){const r=rates();$("main").innerHTML=head("PLANETARY OVERVIEW","Aurelia Prime","Heimatkolonie · Galaxie 1 / System 001 / Planet 01")+`
+function renderOverview(){const r=rates();const serverCard=serverPlanet?'<div class="card span-12"><h3>🌐 DEIN SERVER-PLANET</h3><div class="statline"><span>Kommandant</span><b>'+escapeHtml(serverPlanet.commander_name)+'</b></div><div class="statline"><span>Koordinaten</span><b>'+serverPlanet.galaxy_no+':'+serverPlanet.system_no+':'+serverPlanet.position_no+'</b></div><div class="statline"><span>Planet</span><b>'+escapeHtml(serverPlanet.planet_name)+'</b></div><div class="statline"><span>Server-Ressourcen</span><b>'+fmt(serverPlanet.metal)+' M · '+fmt(serverPlanet.crystal)+' K · '+fmt(serverPlanet.deuterium)+' D</b></div></div>':'';$("main").innerHTML=head("PLANETARY OVERVIEW","Aurelia Prime","Heimatkolonie · Galaxie 1 / System 001 / Planet 01")+serverCard+`
 <div class="planet-hero"><div class="hero-stats"><span>◉ HABITABILITÄT&nbsp; 92%</span><span>⌖ SICHERHEIT&nbsp; STABIL</span></div><div class="hero-copy"><div class="eyebrow">HEIMATPLANET · TERRANISCH</div><h2>AURELIA PRIME</h2><p>Dein Imperium beginnt hier. Baue, erforsche und expandiere.</p></div></div>
 <div class="grid">
 <div class="card span-8"><h3>◈ PRODUKTIONSSTATUS</h3><div class="quick-grid"><div class="quick"><b>${fmt(r.metal)}</b><small>METALL / STUNDE</small></div><div class="quick"><b>${fmt(r.crystal)}</b><small>KRISTALL / STUNDE</small></div><div class="quick"><b>${fmt(r.deut)}</b><small>DEUTERIUM / STUNDE</small></div></div><div class="statline"><span>Energieauslastung</span><b>${fmt(r.power)} / ${fmt(r.need)}</b></div><div class="progress"><span style="width:${r.need?Math.min(100,r.power/r.need*100):100}%"></span></div>${r.ratio<1?'<p class="notice">Energiedefizit: Deine Minen produzieren derzeit gedrosselt. Baue ein Solarkraftwerk.</p>':''}</div>
@@ -210,7 +211,8 @@ window.PG_GAME = {
     saveSilent();
     render();
   },
-  saveLocal: () => saveSilent()
+  saveLocal: () => saveSilent(),
+  setServerPlanet: (planet) => { serverPlanet=planet&&typeof planet==="object"?planet:null; if(currentTab==="overview")render(); }
 };
 setInterval(()=>{tick();saveSilent()},1000);
 try { render(); }
