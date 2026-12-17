@@ -41,7 +41,21 @@ const RESEARCH = [
 ];
 const fresh = () => ({metal:500,crystal:350,deut:150, buildings:{metalMine:1,crystalMine:1,deutMine:1,solar:2,fusion:0,robot:0,shipyard:0,lab:0,metalStore:0,crystalStore:0,deutTank:0,defense:0}, ships:{},research:{},queues:{building:[],research:[],shipyard:[]}, last:Date.now(), missions:[], battleLog:[]});
 let state = load();
-function load(){try{const s=JSON.parse(localStorage.getItem("pg_save"));return s?{...fresh(),...s,queues:{...fresh().queues,...(s.queues||{})}}:fresh()}catch{return fresh()}}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem("pg_save"));
+    if(!s||typeof s!=="object")return fresh();
+    const buildings=s.buildings||{},ships=s.ships||{},research=s.research||{},queues=s.queues||{};
+    const hasProgress=Object.values(buildings).some(v=>Number(v)>0)||
+      Object.values(ships).some(v=>Number(v)>0)||Object.values(research).some(v=>Number(v)>0)||
+      Object.values(queues).some(q=>Array.isArray(q)&&q.length>0)||
+      (Array.isArray(s.missions)&&s.missions.length>0);
+    const hasResources=["metal","crystal","deut"].some(k=>Number(s[k])>0);
+    // Repair only a completely empty/corrupt save; never overwrite a save with actual progress.
+    if(!hasProgress&&!hasResources)return fresh();
+    return {...fresh(),...s,queues:{...fresh().queues,...queues}};
+  }catch{return fresh()}
+}
 function save(){state.last=Date.now();localStorage.setItem("pg_save",JSON.stringify(state));toast("Spielstand gespeichert.");}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function level(id){return state.buildings[id]||0}
