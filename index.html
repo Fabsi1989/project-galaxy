@@ -9,10 +9,26 @@
 <meta name="apple-mobile-web-app-title" content="Project Galaxy">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>PROJECT GALAXY</title><link rel="stylesheet" href="style.css?v=30">
+<title>PROJECT GALAXY</title><link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
-<div class="app">
+<div class="app">\n<div class="landing-screen" id="landingScreen">
+  <div class="landing-stars"></div>
+  <div class="landing-content">
+    <div class="landing-brand-mark">✦</div>
+    <div class="eyebrow">GALACTIC COMMAND NETWORK</div>
+    <h1>PROJECT <span>GALAXY</span></h1>
+    <p class="landing-tagline">Dein Imperium. Deine Flotte. Deine Galaxie.</p>
+    <p class="landing-description">Errichte Kolonien, erforsche Technologien, baue mächtige Flotten und kämpfe um die Vorherrschaft im Universum.</p>
+    <div class="landing-actions">
+      <button class="landing-primary" id="landingLogin">Anmelden / Konto erstellen</button>
+      <button class="landing-secondary" id="landingGuest">Als Gast spielen</button>
+    </div>
+    <div class="landing-footnote">Als Gast spielst du lokal auf diesem Gerät. Mit einem Konto kannst du deinen Fortschritt in der Cloud sichern.</div>
+  </div>
+  <div class="landing-version">PROJECT GALAXY · EARLY ACCESS</div>
+</div>
+
 <header class="topbar">
   <div class="brand"><div class="brand-mark">✦</div><div><b>PROJECT GALAXY</b><small>GALACTIC COMMAND NETWORK</small></div></div>
   <div class="resources">
@@ -73,7 +89,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="game.js?v=29"></script>
-<script src="auth.js"></script>
+<script src="auth.js"></script>\n<script>\n  const landing=document.getElementById("landingScreen");\n  window.PG_ENTER_GAME=()=>{landing?.classList.add("landing-hidden");document.getElementById("accountModal")?.setAttribute("hidden","");};\n  document.getElementById("landingGuest").addEventListener("click",()=>window.PG_ENTER_GAME());\n  document.getElementById("landingLogin").addEventListener("click",()=>document.getElementById("accountBtn").click());\n</script>
 </div>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
