@@ -34,3 +34,7 @@
 .global-rank-title{color:#91a9c2}
 .global-rank-row b{color:#c3f4ff;text-align:right}
 @media(max-width:600px){.global-rank-row{grid-template-columns:30px minmax(90px,1fr) auto;gap:7px}.global-rank-title{display:none}}
+
+.global-rank-row.is-me{background:linear-gradient(90deg,#12354a,#102033);border-left:2px solid var(--cyan);padding-left:10px}
+.leaderboard-own{margin:8px 0 12px;padding:12px;border:1px solid #28617a;border-radius:8px;background:#0d2435;color:#a8c9dc;font-size:12px}
+.leaderboard-own b{color:#c6f7ff;font:700 16px Orbitron;margin-left:6px}
