@@ -103,6 +103,33 @@
     }finally{collectingServerResources=false;}
   }
 
+  function showOfflineProduction(before,after){
+    if(!before||!after)return;
+    const hours=Math.max(0,Number(after.collected_hours)||0);
+    const gains={
+      metal:Math.max(0,Number(after.metal||0)-Number(before.metal||0)),
+      crystal:Math.max(0,Number(after.crystal||0)-Number(before.crystal||0)),
+      deuterium:Math.max(0,Number(after.deuterium||0)-Number(before.deuterium||0))
+    };
+    if(hours<0.01||gains.metal+gains.crystal+gains.deuterium<1)return;
+    let modal=document.getElementById("offlineProductionModal");
+    if(!modal){
+      modal=document.createElement("div");
+      modal.id="offlineProductionModal";
+      modal.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,7,16,.82);backdrop-filter:blur(8px)";
+      modal.innerHTML='<section style="width:min(420px,100%);padding:24px;border:1px solid #29415d;border-radius:18px;background:linear-gradient(145deg,#111e30,#09111e);box-shadow:0 24px 80px #000b;color:#e8f2ff;font-family:inherit"><div style="font-size:11px;letter-spacing:2px;color:#75bfff;font-weight:800">GALACTIC COMMAND NETWORK</div><h2 style="margin:8px 0 5px;font-size:23px">Offline-Produktion</h2><p style="margin:0 0 18px;color:#9eb3ca;font-size:13px">Während deiner Abwesenheit wurden Rohstoffe gesammelt.</p><div id="offlineProductionTime" style="padding:10px 12px;border-radius:10px;background:#0a1726;color:#9eb3ca;font-size:12px;margin-bottom:12px"></div><div style="display:grid;gap:10px"><div style="display:flex;justify-content:space-between;padding:12px;border-radius:10px;background:#172334"><span style="color:#c2cbd5">▰ Metall</span><strong id="offlineMetal" style="color:#d8e1ea"></strong></div><div style="display:flex;justify-content:space-between;padding:12px;border-radius:10px;background:#172334"><span style="color:#65c8ff">◆ Kristall</span><strong id="offlineCrystal" style="color:#65c8ff"></strong></div><div style="display:flex;justify-content:space-between;padding:12px;border-radius:10px;background:#172334"><span style="color:#62dfb0">♦ Deuterium</span><strong id="offlineDeuterium" style="color:#62dfb0"></strong></div></div><button id="offlineProductionClose" style="width:100%;margin-top:20px;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,#2679c8,#36a5d9);color:white;font-weight:800;font-size:14px;cursor:pointer">Weiter zum Imperium</button></section>';
+      document.body.appendChild(modal);
+      modal.addEventListener("click",e=>{if(e.target===modal||e.target.id==="offlineProductionClose")modal.remove();});
+    }
+    const format=n=>"+"+Math.floor(n).toLocaleString("de-DE");
+    const mins=Math.floor(hours*60);
+    const duration=mins>=60?Math.floor(mins/60)+" Std. "+(mins%60)+" Min.":mins+" Min.";
+    modal.querySelector("#offlineProductionTime").textContent="Abwesenheit: "+duration;
+    modal.querySelector("#offlineMetal").textContent=format(gains.metal);
+    modal.querySelector("#offlineCrystal").textContent=format(gains.crystal);
+    modal.querySelector("#offlineDeuterium").textContent=format(gains.deuterium);
+  }
+
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
@@ -120,6 +147,7 @@
         window.PG_SERVER_PLANET=planet;
         if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(planet);
         const economy=await collectServerResources();
+        showOfflineProduction(planet,economy);
         msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Server-Ressourcen wurden aktualisiert.");
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
