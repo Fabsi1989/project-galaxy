@@ -54,6 +54,14 @@
     </div>
     <div id="authSignedIn" hidden>
       <div class="signed-user" id="signedUser"></div>
+      <div class="commander-profile">
+        <div class="profile-heading">KOMMANDANTENPROFIL</div>
+        <label>Öffentlicher Kommandantenname<input id="commanderName" type="text" minlength="3" maxlength="20" autocomplete="nickname" placeholder="3–20 Zeichen"></label>
+        <div class="profile-id-label">DEINE SPIELER-ID</div>
+        <code id="commanderId">Wird geladen …</code>
+        <p class="profile-note">Dein Name und deine Spieler-ID sind öffentlich sichtbar. Deine E-Mail-Adresse bleibt privat.</p>
+        <button class="action full-action" id="saveCommanderProfile">Profil speichern</button>
+      </div>
       <div class="auth-buttons"><button class="action" id="cloudUpload">Lokalen Spielstand hochladen</button><button class="action muted-action" id="cloudDownload">Cloud-Spielstand laden</button></div>
       <button class="action muted-action full-action" id="signOut">Abmelden</button>
     </div>
