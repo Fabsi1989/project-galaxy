@@ -129,7 +129,7 @@ function buildingMetrics(id){
 }
 function rates(){const power=level("solar")*28+level("fusion")*180;const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;return {metal:level("metalMine")*60*ratio,crystal:level("crystalMine")*36*ratio,deut:level("deutMine")*20*ratio,power,need,ratio}}
 function caps(){return {metal:5000+level("metalStore")*5000,crystal:5000+level("crystalStore")*5000,deut:5000+level("deutTank")*5000}}
-function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.last)/3600000));const r=rates(),c=caps();["metal","crystal","deut"].forEach(k=>state[k]=Math.min(c[k],state[k]+r[k]*hours));state.last=now;processQueues(now);processMissions(now);renderResources();if(["overview","buildings","research","shipyard","fleet","galaxy"].includes(currentTab))render()}
+function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.last)/3600000));const r=rates(),c=caps();["metal","crystal","deut"].forEach(k=>state[k]=Math.min(c[k],state[k]+r[k]*hours));state.last=now;processQueues(now);processMissions(now);renderResources();if(["overview","buildings","research","shipyard","fleet"].includes(currentTab))render()}
 let currentTab="overview";
 let serverPlanet=null;
 function renderResources(){const r=rates();$("metal").textContent=fmt(state.metal);$("crystal").textContent=fmt(state.crystal);$("deut").textContent=fmt(state.deut);$("metalRate").textContent="+"+fmt(r.metal)+ " / h";$("crystalRate").textContent="+"+fmt(r.crystal)+" / h";$("deutRate").textContent="+"+fmt(r.deut)+" / h";$("energy").textContent=fmt(r.power)+" / "+fmt(r.need);$("buildCount").textContent=Object.values(state.buildings).reduce((a,b)=>a+b,0)}
