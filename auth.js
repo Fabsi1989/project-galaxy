@@ -8,7 +8,7 @@
   };
   const configured = window.PG_SUPABASE_URL && window.PG_SUPABASE_ANON_KEY &&
     !window.PG_SUPABASE_URL.startsWith("YOUR_") && !window.PG_SUPABASE_ANON_KEY.startsWith("YOUR_");
-  let client = null, user = null, syncEnabled = false, syncTimer = null;
+  let client = null, user = null, syncEnabled = false, profileLoadedFor = null;
 
   function open(){ modal.hidden=false; }
   function close(){ modal.hidden=true; }
@@ -22,10 +22,35 @@
     $("authSignedIn").hidden=!u;
     $("accountStatus").textContent=u ? "Konto verbunden" : "Gastmodus";
     $("accountBtn").textContent=u ? "Konto ✓" : "Konto";
-    $("signedUser").textContent=u.email || "Angemeldet";
+    $("signedUser").textContent=u?.email || "Angemeldet";
+    if(!u){
+      $("commanderName").value="";
+      $("commanderId").textContent="Nicht angemeldet";
+      profileLoadedFor=null;
+    }
   }
+
+  async function loadCommanderProfile(u){
+    $("commanderId").textContent=u.id;
+    $("commanderName").disabled=true;
+    $("saveCommanderProfile").disabled=true;
+    const {data,error}=await client.from("commander_profiles")
+      .select("user_id,commander_name").eq("user_id",u.id).maybeSingle();
+    if(error) throw error;
+    if(data){
+      $("commanderName").value=data.commander_name;
+      msg("Kommandantenprofil geladen. Deine Spieler-ID ist dauerhaft mit deinem Konto verknüpft.");
+    } else {
+      $("commanderName").value="";
+      msg("Lege jetzt deinen öffentlichen Kommandantennamen fest. Er muss einzigartig sein.");
+    }
+    $("commanderName").disabled=false;
+    $("saveCommanderProfile").disabled=false;
+    profileLoadedFor=u.id;
+  }
+
   async function needClient(){
-    if(!configured){ msg("Cloud noch nicht eingerichtet: Zuerst Supabase-Projekt erstellen und URL + anon key in config.js eintragen.",true); return false; }
+    if(!configured){ msg("Cloud noch nicht eingerichtet: Supabase-URL und Publishable Key in config.js prüfen.",true); return false; }
     if(!client){
       if(!window.supabase?.createClient){msg("Supabase-Bibliothek konnte nicht geladen werden.",true);return false;}
       client=window.supabase.createClient(window.PG_SUPABASE_URL,window.PG_SUPABASE_ANON_KEY);
@@ -40,8 +65,10 @@
     const u=session?.user||null;
     showUser(u);
     syncEnabled=false;
-    if(u) msg("Angemeldet. Wähle, ob dein lokaler Spielstand hochgeladen oder ein vorhandener Cloud-Spielstand geladen werden soll.");
-    else msg("Gastmodus: Dein Spielstand bleibt auf diesem Gerät.");
+    if(u){
+      try{await loadCommanderProfile(u);}
+      catch(e){msg("Profil konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler"),true);}
+    } else msg("Gastmodus: Dein Spielstand bleibt auf diesem Gerät.");
   }
   async function authCall(fn){
     try{if(!(await needClient()))return; await fn();}
@@ -67,6 +94,20 @@
   }
   $("googleSignIn").addEventListener("click",()=>oauth("google"));
   $("appleSignIn").addEventListener("click",()=>oauth("apple"));
+
+  $("saveCommanderProfile").addEventListener("click",()=>authCall(async()=>{
+    if(!user) throw new Error("Bitte zuerst anmelden.");
+    const name=$("commanderName").value.trim();
+    if(name.length<3||name.length>20) throw new Error("Der Kommandantenname muss 3 bis 20 Zeichen lang sein.");
+    const {error}=await client.from("commander_profiles").upsert({
+      user_id:user.id,commander_name:name,updated_at:new Date().toISOString()
+    },{onConflict:"user_id"});
+    if(error){
+      if(error.code==="23505") throw new Error("Dieser Kommandantenname ist bereits vergeben. Bitte wähle einen anderen.");
+      throw error;
+    }
+    msg("Kommandantenprofil gespeichert! Dein Name ist jetzt öffentlich sichtbar.");
+  }));
 
   async function upload(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
