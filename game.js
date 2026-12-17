@@ -22,14 +22,24 @@ const BUILDINGS = [
  ["defense","Verteidigungszentrum","⬡","Schützt deinen Heimatplaneten."]
 ];
 const SHIPS = [
- ["fighter","Leichter Jäger","✦","Schnell und günstig.",120,40,0,50],
- ["interceptor","Abfangjäger","➤","Spezialisiert auf schnelle Ziele.",180,90,20,90],
- ["bomber","Bomber","▰","Wirksam gegen planetare Verteidigung.",450,220,100,180],
- ["cruiser","Kreuzer","◈","Solides Mehrzweck-Kampfschiff.",800,400,200,350],
- ["battleship","Schlachtschiff","⬟","Schwer bewaffnetes Großkampfschiff.",1600,900,500,700],
- ["transport","Transporter","▱","Transportiert Ressourcen.",250,150,80,40],
- ["recycler","Recycler","⟲","Bergt Ressourcen aus Trümmerfeldern.",500,300,150,90],
- ["colony","Kolonieschiff","✧","Bereitet neue Kolonien vor.",2000,1200,800,0]
+ ["fighter","Leichter Jäger","✦","Schnelles, günstiges Kampfschiff für frühe Gefechte.",120,40,0,50,80,10,400,50],
+ ["interceptor","Abfangjäger","➤","Hochmobiler Jäger zum Abfangen feindlicher Flotten.",180,90,20,90,120,25,600,80],
+ ["bomber","Bomber","▰","Schwerer Angreifer, besonders effektiv gegen planetare Abwehr.",450,220,100,180,250,75,1200,500],
+ ["cruiser","Kreuzer","◈","Vielseitiges mittleres Kampfschiff für Flottenverbände.",800,400,200,350,400,100,2700,800],
+ ["battleship","Schlachtschiff","⬟","Schwer bewaffnetes Großkampfschiff für Flottenentscheidungen.",1600,900,500,700,1000,300,6000,1500],
+ ["transport","Transporter","▱","Transportiert Rohstoffe zwischen Planeten und Einsatzzielen.",250,150,80,40,10,25,1000,5000],
+ ["recycler","Recycler","⟲","Bergt Metall und Kristall aus Trümmerfeldern.",500,300,150,90,20,40,1600,2000],
+ ["colony","Kolonieschiff","✧","Erschließt neue Welten und erweitert dein Imperium.",2000,1200,800,0,50,100,5000,7500]
+];
+const DEFENSES = [
+ ["rocketTurret","Raketenwerfer","⌖","Günstige planetare Abwehr gegen leichte Angreifer.",300,100,0,80,200],
+ ["lightLaser","Leichtes Lasergeschütz","✧","Präzise Energiewaffe für die Nahverteidigung.",350,200,0,100,250],
+ ["heavyLaser","Schweres Lasergeschütz","✦","Stärkeres Geschütz gegen mittlere Schiffe.",900,500,0,250,600],
+ ["gaussCannon","Gaußkanone","▣","Schwere kinetische Abwehr mit hoher Durchschlagskraft.",1800,900,100,500,1200],
+ ["ionCannon","Ionengeschütz","ϟ","Stört gegnerische Systeme und schwächt Angriffswellen.",1200,900,300,350,900],
+ ["plasmaTurret","Plasmageschütz","◈","Hochenergetische planetare Verteidigung.",6000,4000,1000,1500,3500],
+ ["smallShield","Kleine Schildkuppel","⬡","Schützt die gesamte Kolonie mit einem Energieschild.",5000,3000,0,1,5000],
+ ["largeShield","Große Schildkuppel","⬢","Leistungsstarker planetarer Schutzschirm.",20000,15000,5000,1,20000]
 ];
 const RESEARCH = [
  ["energyTech","Energietechnik","Grundlage für Energieversorgung und Hochtechnologie.",150,100,0,{lab:1,tech:{}}, "Energie"],
@@ -54,7 +64,7 @@ const RESEARCH = [
  ["sensorPhalanx","Sensorphalanx","Ermöglicht die Ortung von Flottenbewegungen.",6000,4000,2000,{lab:6,tech:{espionageTech:4,computerTech:5}}, "Computer"],
  ["battleSimulation","Kampfsimulation","Verbessert taktische Auswertung und Flottenkoordination.",3500,2500,1000,{lab:5,tech:{weaponsTech:4,computerTech:4}}, "Waffen"]
 ];
-const fresh = () => ({metal:500,crystal:350,deut:150, buildings:{metalMine:1,crystalMine:1,deutMine:1,solar:2,fusion:0,robot:0,shipyard:0,lab:0,metalStore:0,crystalStore:0,deutTank:0,defense:0}, ships:{},research:{},queues:{building:[],research:[],shipyard:[]}, last:Date.now(), missions:[], battleLog:[]});
+const fresh = () => ({metal:500,crystal:350,deut:150, buildings:{metalMine:1,crystalMine:1,deutMine:1,solar:2,fusion:0,robot:0,shipyard:0,lab:0,metalStore:0,crystalStore:0,deutTank:0,defense:0}, ships:{},defenses:{},research:{},queues:{building:[],research:[],shipyard:[]}, last:Date.now(), missions:[], battleLog:[]});
 let state = load();
 function load(){
   try{
@@ -64,6 +74,7 @@ function load(){
     const buildings=s.buildings&&typeof s.buildings==="object"?s.buildings:{};
     const ships=s.ships&&typeof s.ships==="object"?s.ships:{};
     const research=s.research&&typeof s.research==="object"?s.research:{};
+    const defenses=s.defenses&&typeof s.defenses==="object"?s.defenses:{};
     const rawQueues=s.queues&&typeof s.queues==="object"?s.queues:{};
     const queues={
       building:Array.isArray(rawQueues.building)?rawQueues.building:[],
@@ -128,11 +139,15 @@ function pay(c){Object.entries(c).forEach(([k,v])=>state[k]-=v)}
 function buildingCost(id){const base=COSTS[id];const queued=(state.queues?.building||[]).filter(job=>job.id===id).length;const l=level(id)+queued;const mult=Math.pow(1.55,l);return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,Math.floor(v*mult)]))}
 function researchCost(r){return {metal:Math.floor(r[3]*Math.pow(1.8,state.research[r[0]]||0)),crystal:Math.floor(r[4]*Math.pow(1.8,state.research[r[0]]||0)),deut:Math.floor(r[5]*Math.pow(1.8,state.research[r[0]]||0))}}
 function shipCost(s){return {metal:s[4],crystal:s[5],deut:s[6]}}
+function shipStats(s){const id=s[0],w=state.research.weaponsTech||0,a=state.research.armorTech||0,sh=state.research.shieldTech||0;return {attack:Math.round(s[8]||100),shield:Math.round((s[9]||80)*(1+sh*.1)),hull:Math.round((s[10]||250)*(1+a*.1)),cargo:s[11]||0,speed:s[7]||0,flightFuel:s[6]||0,weaponBonus:Math.round(w*10),armorBonus:Math.round(a*10)}}
+function shipBuildSeconds(s){return durationFor(shipCost(s),45,1/Math.max(1,1+level("shipyard")*.04));}
+function defenseCost(d){return {metal:d[4],crystal:d[5],deut:d[6]}}
+function defenseBuildSeconds(d){return durationFor(defenseCost(d),35,1/Math.max(1,1+level("robot")*.04));}
 function btn(label,action,disabled=false,extra=""){return `<button class="action ${extra}" data-action="${action}" ${disabled?"disabled":""}>${label}</button>`}
 function head(kicker,title,sub,tag="COMMAND CENTER"){return `<div class="page-head"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div><span class="tag">${tag}</span></div>`}
 function durationFor(cost,base,discount=1){return Math.max(10,Math.round((base+Object.values(cost).reduce((a,b)=>a+b,0)*0.12)*discount));}
 function queueTime(ms){const sec=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
-function processQueues(now=Date.now()){state.queues=state.queues||{building:[],research:[],shipyard:[]};for(const kind of ["building","research","shipyard"]){const q=state.queues[kind]||[];while(q.length&&q[0].finishAt&&q[0].finishAt<=now){const job=q.shift(),completedAt=job.finishAt;if(kind==="building")state.buildings[job.id]=(state.buildings[job.id]||0)+1;else if(kind==="research")state.research[job.id]=(state.research[job.id]||0)+1;else state.ships[job.id]=(state.ships[job.id]||0)+1;state.battleLog.push(job.label+" abgeschlossen.");if(q.length&&!q[0].finishAt)q[0].finishAt=completedAt+q[0].duration;}}}
+function processQueues(now=Date.now()){state.queues=state.queues||{building:[],research:[],shipyard:[]};for(const kind of ["building","research","shipyard"]){const q=state.queues[kind]||[];while(q.length&&q[0].finishAt&&q[0].finishAt<=now){const job=q.shift(),completedAt=job.finishAt;if(kind==="building")state.buildings[job.id]=(state.buildings[job.id]||0)+1;else if(kind==="research")state.research[job.id]=(state.research[job.id]||0)+1;else if(job.category==="defense"){state.defenses=state.defenses||{};state.defenses[job.id]=(state.defenses[job.id]||0)+1;}else state.ships[job.id]=(state.ships[job.id]||0)+1;state.battleLog.push(job.label+" abgeschlossen.");if(q.length&&!q[0].finishAt)q[0].finishAt=completedAt+q[0].duration;}}}
 function enqueue(kind,job){state.queues=state.queues||{building:[],research:[],shipyard:[]};const q=state.queues[kind]||(state.queues[kind]=[]);const limit=kind==="building"?5:1;if(q.length>=limit)return toast(kind==="building"?"Gebäudewarteschlange ist voll (max. 5).":"Warteschlange ist belegt.");if(q.length)job.finishAt=null;q.push(job);saveSilent();toast(job.label+" in die Warteschlange aufgenommen.");render();}
 function queuePanel(kind,title){const q=state.queues?.[kind]||[];if(!q.length)return '<div class="queue-panel"><h3>'+title+'</h3><div class="queue-empty">Keine laufenden Aufträge.</div></div>';const items=q.map((j,i)=>{const active=i===0&&!!j.finishAt,left=active?j.finishAt-Date.now():j.duration,pct=active?Math.max(0,Math.min(100,100-left/j.duration*100)):0;return '<div class="queue-job '+(active?"queue-active":"queue-waiting")+'"><div><b>'+(i+1)+'. '+escapeHtml(j.label)+'</b><span>'+(active?"Wird gebaut":"Wartet auf vorherigen Auftrag")+'</span></div><strong>'+(active?queueTime(left):"In Warteschlange")+'</strong><div class="queue-progress"><i style="width:'+pct+'%"></i></div></div>'}).join("");return '<div class="queue-panel"><h3>'+title+' <span>'+q.length+' / '+(kind==="building"?5:1)+'</span></h3>'+items+'</div>'}
 // Commander ranking: one point per 1,000 resources invested in buildings, research and ships.
@@ -203,7 +218,14 @@ function renderResearch(){
  '<div class="notice">Jede Technologie besitzt Voraussetzungen und bis zu 10 Forschungsstufen. Gesperrte Knoten zeigen dir, welche Forschung oder Laborstufe noch fehlt. Der Forschungsauftrag wird in deiner bestehenden Warteschlange abgewickelt.</div>'+
  '<div class="tech-tree">'+cards+'</div>';
 }
-function renderShipyard(){$("main").innerHTML=head("FLEET PRODUCTION","Raumschiffwerft","Stelle eine Flotte für Erkundung und Verteidigung zusammen.","WERFT")+`<div class="notice">${level("shipyard")<1?"Baue zuerst eine Raumschiffwerft, um Schiffe produzieren zu können.":"Werft aktiv. Deine Schiffe werden direkt in den Hangar übernommen."}</div><div class="section-title">SCHIFFSKLASSEN</div><div class="item-list">${SHIPS.map(s=>{const c=shipCost(s);return `<div class="item"><div class="item-icon">${s[2]}</div><div class="item-info"><b>${s[1]}</b><small>${s[3]}</small></div><div class="item-meta"><b>${costText(c)}</b>${btn("Bauen","ship:"+s[0],level("shipyard")<1||!canPay(c))}</div></div>`}).join("")}</div>`}
+function renderShipyard(){
+ const shipCards=SHIPS.map(s=>{const c=shipCost(s),st=shipStats(s),time=shipBuildSeconds(s);return '<article class="unit-card"><div class="unit-head"><span class="unit-icon">'+s[2]+'</span><div><h3>'+s[1]+'</h3><p>'+s[3]+'</p></div><b class="unit-count">'+(state.ships[s[0]]||0)+' im Hangar</b></div><div class="unit-stats"><span>Angriff <b>'+st.attack+'</b></span><span>Schild <b>'+st.shield+'</b></span><span>Hülle <b>'+st.hull+'</b></span><span>Geschwindigkeit <b>'+st.speed+'</b></span><span>Fracht <b>'+fmt(st.cargo)+'</b></span><span>Bauzeit <b>'+queueTime(time*1000)+'</b></span></div><div class="unit-footer"><span>'+costText(c)+'</span>'+btn("Schiff bauen","ship:"+s[0],level("shipyard")<1||!canPay(c)||!!state.queues.shipyard.length)+'</div></article>'}).join("");
+ const defenseCards=DEFENSES.map(d=>{const c=defenseCost(d),time=defenseBuildSeconds(d);return '<article class="unit-card defense-unit"><div class="unit-head"><span class="unit-icon">'+d[2]+'</span><div><h3>'+d[1]+'</h3><p>'+d[3]+'</p></div><b class="unit-count">'+((state.defenses||{})[d[0]]||0)+' stationiert</b></div><div class="unit-stats"><span>Angriff <b>'+d[7]+'</b></span><span>Struktur <b>'+fmt(d[8])+'</b></span><span>Typ <b>Planetar</b></span><span>Bauzeit <b>'+queueTime(time*1000)+'</b></span></div><div class="unit-footer"><span>'+costText(c)+'</span>'+btn("Abwehr bauen","defenseunit:"+d[0],level("shipyard")<1||!canPay(c)||!!state.queues.shipyard.length)+'</div></article>'}).join("");
+ $("main").innerHTML=head("FLEET PRODUCTION","Werft & Verteidigung","Vergleiche Kampfkraft, Schutz, Geschwindigkeit, Fracht und Bauzeiten.","PRODUKTIONSZENTRUM")+
+ '<div class="notice">Die Werte sind die aktuellen Basiswerte deiner Einheiten. Waffen-, Schild- und Panzerungsforschung verbessern die Kampfeigenschaften. Schiffsbau und Abwehranlagen nutzen dieselbe Werft-Warteschlange.</div>'+
+ '<div class="section-title">RAUMSCHIFFKLASSEN</div><div class="unit-grid">'+shipCards+'</div>'+
+ '<div class="section-title">PLANETARE VERTEIDIGUNG</div><div class="notice">Abwehranlagen bleiben auf dem Planeten stationiert und werden nicht als Flotte verschickt. Kampfsimulation und Reparatur nach Gefechten werden später ergänzt.</div><div class="unit-grid">'+defenseCards+'</div>';
+}
 function renderFleet(){$("main").innerHTML=head("FLEET COMMAND","Flotte","Verfügbare Schiffe und laufende Einsätze.","HANGAR")+`<div class="grid"><div class="card span-12"><h3>VERFÜGBARE SCHIFFE</h3><div class="item-list">${SHIPS.map(s=>`<div class="item"><div class="item-icon">${s[2]}</div><div class="item-info"><b>${s[1]}</b><small>${s[3]} · Geschwindigkeit ${s[7]||"—"}</small></div><div class="item-meta"><b>${state.ships[s[0]]||0} verfügbar</b></div></div>`).join("")}</div></div><div class="card span-12"><h3>AKTIVE MISSIONEN</h3>${missionListHtml()}</div></div>`}
 const NPCS=[["npc1","Freie Händler","Friedlich","merchant"],["npc2","Verlassene Förderstation","Rohstoffziel","neutral"],["npc3","Piratenaußenposten","Feindlich","hostile"],["npc4","Korsarenflotte","Feindlich","hostile"],["npc5","Forschungs-Satellit","Friedlich","merchant"],["npc6","Plündererbasis","Feindlich","hostile"],["npc7","Alte Bergbaukolonie","Rohstoffziel","neutral"],["npc8","Söldnerstützpunkt","Feindlich","hostile"],["npc9","Versorgungskonvoi","Friedlich","merchant"],["npc10","Dunkle Signalquelle","Unbekannt","hostile"]];
 
@@ -241,7 +263,8 @@ function switchTab(tab){currentTab=tab;document.querySelectorAll(".nav").forEach
 document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>switchTab(n.dataset.tab)));
 $("main").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a.startsWith("tab:"))return switchTab(a.split(":")[1]);if(a.startsWith("build:")){const id=a.split(":")[1],c=buildingCost(id);if(state.queues.building.length>=5)return toast("Gebäudewarteschlange ist voll (max. 5).");if(!canPay(c))return toast("Nicht genügend Ressourcen.");pay(c);const duration=durationFor(c,30,1/Math.max(1,1+level("robot")*.08))*1000;enqueue("building",{id,label:BUILDINGS.find(x=>x[0]===id)[1],duration,finishAt:state.queues.building.length?null:Date.now()+duration});}
 else if(a.startsWith("research:")){const id=a.split(":")[1],r=RESEARCH.find(x=>x[0]===id);if(!r)return;const c=researchCost(r);if(state.queues.research.length)return toast("Forschungswarteschlange ist belegt.");if((state.research[id]||0)>=10)return toast("Maximalstufe erreicht.");if(!techUnlocked(r)||!canPay(c))return toast("Forschungslabor, Technologie-Voraussetzungen oder Ressourcen fehlen.");pay(c);const duration=durationFor(c,90,1/Math.max(1,1+level("lab")*.05))*1000;enqueue("research",{id,label:r[1]+" Stufe "+((state.research[id]||0)+1),duration,finishAt:Date.now()+duration});}
-else if(a.startsWith("ship:")){const id=a.split(":")[1],s=SHIPS.find(x=>x[0]===id),c=shipCost(s);if(state.queues.shipyard.length)return toast("Werft-Warteschlange ist belegt.");if(level("shipyard")<1||!canPay(c))return toast("Werft oder Ressourcen fehlen.");pay(c);const duration=durationFor(c,25,1/Math.max(1,1+level("shipyard")*.04))*1000;enqueue("shipyard",{id,label:s[1],duration,finishAt:Date.now()+duration});}
+else if(a.startsWith("ship:")){const id=a.split(":")[1],s=SHIPS.find(x=>x[0]===id);if(!s)return;const c=shipCost(s);if(state.queues.shipyard.length)return toast("Werft-Warteschlange ist belegt.");if(level("shipyard")<1||!canPay(c))return toast("Werft oder Ressourcen fehlen.");pay(c);const duration=shipBuildSeconds(s)*1000;enqueue("shipyard",{id,label:s[1],duration,finishAt:Date.now()+duration});}
+else if(a.startsWith("defenseunit:")){const id=a.split(":")[1],d=DEFENSES.find(x=>x[0]===id);if(!d)return;const c=defenseCost(d);if(state.queues.shipyard.length)return toast("Werft-Warteschlange ist belegt.");if(level("shipyard")<1||!canPay(c))return toast("Werft oder Ressourcen fehlen.");pay(c);const duration=defenseBuildSeconds(d)*1000;enqueue("shipyard",{id,label:d[1],category:"defense",duration,finishAt:Date.now()+duration});}
 else if(a.startsWith("mission:")){sendMission(a.split(":")[1]);}
 saveSilent();render();});
 function saveSilent(){state.last=Date.now();localStorage.setItem("pg_save",JSON.stringify(state));}
@@ -258,6 +281,7 @@ window.PG_GAME = {
       ...base,...next,
       buildings:{...base.buildings,...(next.buildings||{})},
       ships:{...base.ships,...(next.ships||{})},
+      defenses:{...base.defenses,...(next.defenses||{})},
       research:{...base.research,...(next.research||{})},
       queues:{
         building:Array.isArray(next.queues?.building)?next.queues.building:[],
