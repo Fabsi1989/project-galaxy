@@ -149,7 +149,30 @@ const NPCS=[["npc1","Freie Händler","Friedlich","merchant"],["npc2","Verlassene
 function missionDuration(npc,ship){const idx=NPCS.findIndex(n=>n[0]===npc[0]);const base=24+idx*7;const speed=Math.max(35,ship[7]||35);return Math.max(20,Math.round(base*100/ speed));}
 function sendMission(npcId){const npc=NPCS.find(n=>n[0]===npcId);if(!npc)return;const shipId=npc[3]==="hostile"?"fighter":npc[3]==="merchant"?"transport":"recycler";const ship=SHIPS.find(s=>s[0]===shipId);if((state.ships[shipId]||0)<1)return toast("Nicht genügend verfügbare Schiffe: "+ship[1]);state.ships[shipId]--;const duration=missionDuration(npc,ship)*1000;const now=Date.now();state.missions.push({id:"m"+now+Math.random().toString(36).slice(2,7),targetId:npcId,target:npc[1],type:npc[3],shipId,shipName:ship[1],phase:"outbound",sentAt:now,arrivalAt:now+duration,returnAt:null,shipLost:false});state.battleLog.push("Flotte gestartet: "+ship[1]+" nach "+npc[1]+".");saveSilent();toast("Flotte unterwegs zu "+npc[1]+".");render();}
 function processMissions(now=Date.now()){let changed=false;for(const m of [...(state.missions||[])]){if(m.phase==="outbound"&&m.arrivalAt<=now){m.phase="returning";const npc=NPCS.find(n=>n[0]===m.targetId);if(m.type==="hostile"){const win=Math.random()>.35;if(win){state.metal+=250;state.crystal+=120;state.battleLog.push("Kampfbericht – Sieg bei "+m.target+": +250 Metall, +120 Kristall.");}else{m.shipLost=true;state.battleLog.push("Kampfbericht – Niederlage bei "+m.target+": "+m.shipName+" zerstört.");}}else if(m.type==="merchant"){state.metal+=180;state.crystal+=90;state.battleLog.push("Handelsbericht – "+m.target+": +180 Metall, +90 Kristall.");}else{state.metal+=220;state.crystal+=130;state.battleLog.push("Expeditionsbericht – "+m.target+": +220 Metall, +130 Kristall.");}const ship=SHIPS.find(s=>s[0]===m.shipId);const travel=missionDuration(npc||NPCS[0],ship)*1000;m.returnAt=now+travel;m.arrivedAt=now;changed=true;}else if(m.phase==="returning"&&m.returnAt<=now){if(!m.shipLost)state.ships[m.shipId]=(state.ships[m.shipId]||0)+1;state.battleLog.push("Flotte zurückgekehrt: "+m.target+".");state.missions=state.missions.filter(x=>x.id!==m.id);changed=true;}}if(changed)saveSilent();}
-function missionListHtml(){const missions=state.missions||[];if(!missions.length)return '<div class="empty">Keine aktiven Flottenmissionen.</div>';return '<div class="mission-list">'+missions.map(m=>{const outbound=m.phase==="outbound",end=outbound?m.arrivalAt:m.returnAt,left=Math.max(0,end-Date.now()),total=Math.max(1,(outbound?m.arrivalAt-m.sentAt:m.returnAt-(m.arrivedAt||m.sentAt)));const pct=Math.max(0,Math.min(100,100-left/total*100));return '<div class="mission-row"><div class="mission-symbol">'+(m.type==="hostile"?"⚔":m.type==="merchant"?"⇄":"⌖")+'</div><div class="mission-details"><b>'+escapeHtml(m.target)+'</b><small>'+escapeHtml(m.shipName)+' · '+(outbound?"Hinflug":"Rückflug")+'</small><div class="mission-progress"><i style="width:'+pct+'%"></i></div></div><strong>'+queueTime(left)+'</strong></div>'}).join("")}</div>';}
+function missionListHtml(){
+  const missions=Array.isArray(state.missions)?state.missions:[];
+  if(!missions.length) return `<div class="empty">Keine aktiven Flottenmissionen.</div>`;
+  return `<div class="mission-list">${missions.map(m=>{
+    const outbound=m.phase==="outbound";
+    const end=outbound?m.arrivalAt:m.returnAt;
+    const left=Math.max(0,(Number(end)||Date.now())-Date.now());
+    const total=Math.max(1,outbound
+      ? (Number(m.arrivalAt)||Date.now())-(Number(m.sentAt)||Date.now())
+      : (Number(m.returnAt)||Date.now())-(Number(m.arrivedAt)||Number(m.sentAt)||Date.now()));
+    const pct=Math.max(0,Math.min(100,100-left/total*100));
+    const symbol=m.type==="hostile"?"⚔":m.type==="merchant"?"⇄":"⌖";
+    const direction=outbound?"Hinflug":"Rückflug";
+    return `<div class="mission-row">
+      <div class="mission-symbol">${symbol}</div>
+      <div class="mission-details">
+        <b>${escapeHtml(m.target||"Unbekanntes Ziel")}</b>
+        <small>${escapeHtml(m.shipName||"Flotte")} · ${direction}</small>
+        <div class="mission-progress"><i style="width:${pct}%"></i></div>
+      </div>
+      <strong>${queueTime(left)}</strong>
+    </div>`;
+  }).join("")}</div>`;
+}
 function renderGalaxy(){$("main").innerHTML=head("DEEP SPACE NETWORK","Galaxie 1","Erkunde dein Sternensystem und sende Flotten auf Missionen.","SEKTOR 001")+'<div class="notice">Jede Mission benötigt ein verfügbares Schiff. Die Flotte fliegt zum Ziel, führt ihre Mission aus und kehrt anschließend zurück. Schiffe stehen währenddessen nicht zur Verfügung.</div><div class="section-title">SYSTEM 001 · KONTAKTÜBERSICHT</div><div class="galaxy-grid">'+NPCS.map((n,i)=>{const shipId=n[3]==="hostile"?"fighter":n[3]==="merchant"?"transport":"recycler",ship=SHIPS.find(s=>s[0]===shipId),available=state.ships[shipId]||0;return '<div class="system '+(n[3]==="hostile"?"hostile":"")+'"><div class="planet-dot"></div><b>'+n[1]+'</b><small>'+n[2]+' · 1:001:'+String(i+2).padStart(2,"0")+'</small><div class="mission-ship">'+ship[1]+': '+available+'</div><div style="margin-top:10px">'+btn("Flotte senden","mission:"+n[0],available<1,"muted-action")+'</div></div>'}).join("")+'</div><div class="section-title">AKTIVE MISSIONEN</div><div class="card">'+missionListHtml()+'</div><div class="section-title">LETZTE BERICHTE</div><div class="card">'+(state.battleLog.length?state.battleLog.slice(-8).reverse().map(x=>'<div class="statline"><span>'+escapeHtml(x)+'</span><b>✓</b></div>').join(""):'<div class="empty">Noch keine Missionsberichte vorhanden.</div>')+'</div>'}
 
 function render(){renderResources();({overview:renderOverview,buildings:renderBuildings,research:renderResearch,shipyard:renderShipyard,fleet:renderFleet,galaxy:renderGalaxy,ranking:renderRanking}[currentTab]||renderOverview)();if(currentTab==="buildings")$("main").insertAdjacentHTML("afterbegin",queuePanel("building","BAUWARTESCHLANGE"));if(currentTab==="research")$("main").insertAdjacentHTML("afterbegin",queuePanel("research","FORSCHUNGSWARTESCHLANGE"));if(currentTab==="shipyard")$("main").insertAdjacentHTML("afterbegin",queuePanel("shipyard","WERFT-WARTESCHLANGE"));}
