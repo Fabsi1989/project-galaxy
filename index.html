@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b13">
+<meta name="description" content="PROJECT GALAXY – Baue dein Weltraumimperium.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Project Galaxy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>PROJECT GALAXY</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">✦</div><div><b>PROJECT GALAXY</b><small>GALACTIC COMMAND NETWORK</small></div></div>
+  <div class="resources">
+    <div class="resource"><span class="orb metal"></span><div><small>METALL</small><b id="metal">0</b><em id="metalRate">+0 / h</em></div></div>
+    <div class="resource"><span class="orb crystal"></span><div><small>KRISTALL</small><b id="crystal">0</b><em id="crystalRate">+0 / h</em></div></div>
+    <div class="resource"><span class="orb deut"></span><div><small>DEUTERIUM</small><b id="deut">0</b><em id="deutRate">+0 / h</em></div></div>
+    <div class="resource energy"><span class="orb power"></span><div><small>ENERGIE</small><b id="energy">0 / 0</b><em>Produktion / Bedarf</em></div></div>
+  </div>
+  <button class="icon-btn" id="saveBtn" title="Spielstand speichern">↥</button>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="commander"><div class="avatar">PG</div><div><b>Kommandant</b><small>Heimatkolonie · Stufe 1</small></div></div>
+  <div class="nav-label">KOMMANDOZENTRALE</div>
+  <button class="nav active" data-tab="overview">◈ <span>Planetenübersicht</span></button>
+  <button class="nav" data-tab="buildings">▦ <span>Gebäude</span><i id="buildCount">0</i></button>
+  <button class="nav" data-tab="research">⌘ <span>Forschung</span></button>
+  <button class="nav" data-tab="shipyard">✧ <span>Raumschiffwerft</span></button>
+  <button class="nav" data-tab="fleet">➤ <span>Flotte</span></button>
+  <button class="nav" data-tab="galaxy">◎ <span>Galaxie</span></button>
+  <div class="sidebar-bottom"><div class="online-dot"></div> SYSTEM ONLINE <small>BUILD 0.1.0</small><button id="resetBtn">Spiel zurücksetzen</button></div>
+</aside>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+<script src="game.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.warn));
+}
+</script>
+</body></html>
