@@ -1,7 +1,7 @@
-const CACHE_NAME = "project-galaxy-v64";
+const CACHE_NAME = "starforge-v65";
 const APP_FILES = [
   "./", "./index.html", "./style.css", "./game.js",
-  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./config.js", "./auth.js"
+  "./manifest.webmanifest", "./icons/starforge-mark.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./config.js", "./auth.js"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
