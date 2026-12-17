@@ -230,7 +230,7 @@ function renderBuildings(){
  '<div class="notice">Die Produktionswerte zeigen deine aktuelle Kolonie und den Vergleich, wenn du genau dieses Gebäude um eine Stufe erhöhst. Energieüberschüsse oder -defizite wirken sich direkt auf die Minenproduktion aus.</div>'+
  '<div class="section-title">PLANETARE INFRASTRUKTUR · PRODUKTION & NÄCHSTE STUFE</div><div class="item-list">'+BUILDINGS.map(b=>{
   const c=buildingCost(b[0]),full=(state.queues?.building||[]).length>=5;
-  return '<div class="item building-item"><div class="building-art"><img src="./assets/buildings/'+b[0]+'.svg" alt="" loading="lazy"></div><div class="item-info"><b>'+b[1]+' <span style="color:var(--cyan)">Stufe '+level(b[0])+'</span></b><small>'+b[3]+'</small>'+buildingMetrics(b[0])+'</div><div class="item-meta"><b>'+costText(c)+'</b>'+btn("In Warteschlange","build:"+b[0],full||!canPay(c))+'</div></div>';
+  return '<div class="item building-item"><div class="building-art"><img src="./assets/buildings/buildings-3d/'+b[0]+'.webp" alt="" loading="lazy"></div><div class="item-info"><b>'+b[1]+' <span style="color:var(--cyan)">Stufe '+level(b[0])+'</span></b><small>'+b[3]+'</small>'+buildingMetrics(b[0])+'</div><div class="item-meta"><b>'+costText(c)+'</b>'+btn("In Warteschlange","build:"+b[0],full||!canPay(c))+'</div></div>';
  }).join("")+'</div>';
 }
 function techRequirementText(r){const req=r[6]||{},parts=[];if(req.lab)parts.push("Forschungslabor Stufe "+req.lab);for(const [id,lvl] of Object.entries(req.tech||{})){const dep=RESEARCH.find(x=>x[0]===id);parts.push((dep?dep[1]:id)+" Stufe "+lvl);}return parts.join(" · ")||"Keine weiteren Voraussetzungen";}
