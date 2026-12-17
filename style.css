@@ -155,3 +155,17 @@
 .landing-screen:after{background:radial-gradient(ellipse at center,transparent 10%,#05091266 76%),linear-gradient(90deg,#05091288,transparent 50%,#05091288)}
 @media(max-width:560px){.landing-planet{width:210px;top:34%;opacity:.65}.landing-orbit{top:34%}.landing-orbit.orbit-two{top:34%}.landing-moon{top:calc(34% - 65px)}.landing-content{margin-top:100px;padding:26px 18px}.landing-version{bottom:9px}}
 @media(prefers-reduced-motion:reduce){.landing-planet,.landing-nebula,.landing-moon,.landing-ship{animation:none!important}.landing-orbit{opacity:.55}}
+
+
+/* Public player directory */
+.directory-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.directory-note{font-size:10px;color:#91a9c2}
+.player-directory{display:grid;gap:8px}
+.player-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px;border:1px solid #20384e;border-radius:10px;background:#0a1726}
+.player-row.player-self{border-color:#286b7c;background:linear-gradient(90deg,#103144,#0a1726)}
+.player-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#17354b;color:#8cecff;font-size:15px}
+.player-info{min-width:0}.player-info b{display:block;color:#e3f5ff;font-size:11px;overflow-wrap:anywhere}.player-info small{display:block;color:#829bb4;font-size:9px;margin-top:4px}
+.player-coords{font:700 11px Orbitron;color:#9beaff;white-space:nowrap}
+.you-label{display:inline-block;margin-left:5px;padding:3px 5px;border-radius:4px;background:#174c5c;color:#a8f4ff;font:700 7px Inter;vertical-align:middle}
+.directory-footnote{margin-top:12px;color:#718ba5;font-size:9px}.directory-error{margin-top:6px}
+@media(max-width:560px){.player-row{grid-template-columns:30px minmax(0,1fr);gap:8px}.player-coords{grid-column:2;font-size:10px}.directory-toolbar{align-items:flex-start}}
