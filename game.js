@@ -64,7 +64,7 @@ const RESEARCH = [
  ["sensorPhalanx","Sensorphalanx","Ermöglicht die Ortung von Flottenbewegungen.",6000,4000,2000,{lab:6,tech:{espionageTech:4,computerTech:5}}, "Computer"],
  ["battleSimulation","Kampfsimulation","Verbessert taktische Auswertung und Flottenkoordination.",3500,2500,1000,{lab:5,tech:{weaponsTech:4,computerTech:4}}, "Waffen"]
 ];
-const fresh = () => ({metal:500,crystal:350,deut:150, buildings:{metalMine:1,crystalMine:1,deutMine:1,solar:2,fusion:0,robot:0,shipyard:0,lab:0,metalStore:0,crystalStore:0,deutTank:0,defense:0}, ships:{},defenses:{},research:{},queues:{building:[],research:[],shipyard:[]}, last:Date.now(), missions:[], battleLog:[]});
+const fresh = () => ({metal:500,crystal:350,deut:150, buildings:{metalMine:1,crystalMine:1,deutMine:1,solar:2,fusion:0,robot:0,shipyard:0,lab:0,metalStore:0,crystalStore:0,deutTank:0,defense:0}, ships:{},defenses:{},research:{},queues:{building:[],research:[],shipyard:[]}, last:Date.now(), missions:[], battleLog:[],battleReports:[]});
 let state = load();
 function load(){
   try{
@@ -97,7 +97,7 @@ function load(){
       buildings:{...base.buildings,...buildings},
       ships:{...base.ships,...ships},
       research:{...base.research,...research},
-      queues,missions,battleLog
+      queues,missions,battleLog,battleReports:Array.isArray(s.battleReports)?s.battleReports:[]
     };
   }catch{return fresh()}
 }
@@ -226,7 +226,46 @@ function renderShipyard(){
  '<div class="section-title">RAUMSCHIFFKLASSEN</div><div class="unit-grid">'+shipCards+'</div>'+
  '<div class="section-title">PLANETARE VERTEIDIGUNG</div><div class="notice">Abwehranlagen bleiben auf dem Planeten stationiert und werden nicht als Flotte verschickt. Kampfsimulation und Reparatur nach Gefechten werden später ergänzt.</div><div class="unit-grid">'+defenseCards+'</div>';
 }
-function renderFleet(){$("main").innerHTML=head("FLEET COMMAND","Flotte","Verfügbare Schiffe und laufende Einsätze.","HANGAR")+`<div class="grid"><div class="card span-12"><h3>VERFÜGBARE SCHIFFE</h3><div class="item-list">${SHIPS.map(s=>`<div class="item"><div class="item-icon">${s[2]}</div><div class="item-info"><b>${s[1]}</b><small>${s[3]} · Geschwindigkeit ${s[7]||"—"}</small></div><div class="item-meta"><b>${state.ships[s[0]]||0} verfügbar</b></div></div>`).join("")}</div></div><div class="card span-12"><h3>AKTIVE MISSIONEN</h3>${missionListHtml()}</div></div>`}
+
+const BATTLE_TARGETS = [
+ ["scout","Aufklärer-Patrouille","Leicht",[{id:"fighter",count:3}],[{id:"rocketTurret",count:2}]],
+ ["raider","Piraten-Raidbasis","Mittel",[{id:"fighter",count:6},{id:"cruiser",count:1}],[{id:"rocketTurret",count:5},{id:"lightLaser",count:2}]],
+ ["fortress","Korsaren-Festung","Schwer",[{id:"fighter",count:10},{id:"cruiser",count:3},{id:"bomber",count:1}],[{id:"rocketTurret",count:8},{id:"heavyLaser",count:4},{id:"gaussCannon",count:1}]]
+];
+function renderBattle(){
+ const available=SHIPS.filter(s=>(state.ships[s[0]]||0)>0);
+ const fleet=SHIPS.map(s=>'<label class="battle-pick"><span>'+s[2]+' '+s[1]+' <small>('+ (state.ships[s[0]]||0)+' verfügbar)</small></span><input type="number" min="0" max="'+(state.ships[s[0]]||0)+'" value="'+((state.ships[s[0]]||0)>0?Math.min(1,state.ships[s[0]]):0)+'" data-battle-ship="'+s[0]+'"></label>').join("");
+ const reports=(state.battleReports||[]).slice(-5).reverse();
+ $("main").innerHTML=head("COMBAT SIMULATION","Kampfsimulator","Teste deine Flottenaufstellung gegen simulierte NPC-Gegner. Keine Einheiten werden verbraucht.","TAKTIKZENTRALE")+
+ '<div class="notice">⚠ SIMULATION: Dies ist ein lokaler Testkampf gegen vordefinierte Gegner. Deine Schiffe und Verteidigungen werden nicht verbraucht. Das ist noch kein echter PvP-Angriff.</div>'+
+ '<div class="grid"><div class="card span-6"><h3>ANGRIFFSFLOTTE</h3><div class="battle-picks">'+fleet+'</div><p class="muted">Waffen-, Schild- und Panzerungsforschung fließen in die Werte ein.</p></div>'+
+ '<div class="card span-6"><h3>VERTEIDIGER WÄHLEN</h3><select id="battleTarget" class="battle-select">'+BATTLE_TARGETS.map(t=>'<option value="'+t[0]+'">'+t[1]+' · '+t[2]+'</option>').join("")+'</select><div class="battle-target-info" id="battleTargetInfo">NPC-Verteidigung wird beim Start geladen.</div><button class="primary-btn" data-action="battle:simulate">⚔ Kampf simulieren</button></div></div>'+
+ '<div id="battleResult"></div><div class="section-title">LETZTE KAMPFBERICHTE</div><div class="card">'+(reports.length?reports.map(r=>'<div class="statline"><span>'+escapeHtml(r.target)+' · '+escapeHtml(r.result)+' · '+new Date(r.at).toLocaleString("de-DE")+'</span><b>'+fmt(r.rounds)+' Runden</b></div>').join(""):'<div class="empty">Noch keine Simulationen durchgeführt.</div>')+'</div>';
+}
+function runBattleSimulation(){
+ const target=BATTLE_TARGETS.find(t=>t[0]===$("battleTarget")?.value)||BATTLE_TARGETS[0];
+ const attacker=SHIPS.map(s=>({id:s[0],name:s[1],count:Math.max(0,Math.min(state.ships[s[0]]||0,Math.floor(Number($("main").querySelector('[data-battle-ship="'+s[0]+'"]')?.value)||0))),attack:shipStats(s).attack,shield:shipStats(s).shield,hull:shipStats(s).hull})).filter(x=>x.count>0);
+ if(!attacker.length)return toast("Wähle mindestens ein verfügbares Schiff.");
+ const defenderShips=target[3].map(x=>{const s=SHIPS.find(y=>y[0]===x.id);const st=shipStats(s);return {id:s[0],name:s[1],count:x.count,attack:st.attack,shield:st.shield,hull:st.hull};});
+ const defenderDefs=target[4].map(x=>{const d=DEFENSES.find(y=>y[0]===x.id);return {id:d[0],name:d[1],count:x.count,attack:d[7],shield:0,hull:d[8]};});
+ const side=(units)=>units.map(u=>({...u,shields:u.shield*u.count,hp:u.hull*u.count,initial:u.count}));
+ const atk=side(attacker),def=side([...defenderShips,...defenderDefs]);
+ const power=arr=>arr.reduce((v,u)=>v+u.count*u.attack,0);
+ const alive=arr=>arr.filter(u=>u.count>0);
+ function hit(units,damage){let pool=damage;for(const u of alive(units)){if(pool<=0)break;const sh=Math.min(u.shields,pool);u.shields-=sh;pool-=sh;const hp=Math.min(u.hp,pool);u.hp-=hp;pool-=hp;}for(const u of units){if(!u.count)continue;const unitHp=Math.max(1,u.hull);const lost=Math.min(u.count,Math.floor((u.count*unitHp-u.hp)/unitHp));if(lost>0){u.count-=lost;u.hp=Math.max(0,u.hp-lost*unitHp);u.shields=Math.min(u.shields,u.count*u.shield);}}}
+ let rounds=0;while(rounds<6&&alive(atk).length&&alive(def).length){rounds++;const ad=power(atk)*1.0,dd=power(def)*1.0;hit(def,ad);hit(atk,dd);}
+ const survivors=arr=>arr.reduce((n,u)=>n+u.count,0),losses=arr=>arr.reduce((n,u)=>n+u.initial-u.count,0);
+ const win=survivors(atk)>0&&survivors(def)===0?"Sieg":survivors(atk)===0&&survivors(def)>0?"Niederlage":"Unentschieden";
+ const lostAtk=losses(atk),lostDef=losses(def);
+ const debrisMetal=Math.floor((lostAtk+lostDef)*95),debrisCrystal=Math.floor((lostAtk+lostDef)*45);
+ const loot=win==="Sieg"?{metal:Math.floor(target[3].reduce((n,u)=>n+u.count,0)*90),crystal:Math.floor(target[4].reduce((n,u)=>n+u.count,0)*55)}:{metal:0,crystal:0};
+ const report={at:Date.now(),target:target[1],result:win,rounds,attackerLosses:lostAtk,defenderLosses:lostDef,debrisMetal,debrisCrystal,loot};
+ state.battleReports=state.battleReports||[];state.battleReports.push(report);state.battleReports=state.battleReports.slice(-30);
+ state.battleLog.push("Simulation: "+win+" gegen "+target[1]+".");saveSilent();
+ const breakdown=arr=>arr.map(u=>'<div class="statline"><span>'+escapeHtml(u.name)+'</span><b>'+u.count+' / '+u.initial+'</b></div>').join("");
+ $("battleResult").innerHTML='<div class="section-title">KAMPFBERICHT · '+win.toUpperCase()+'</div><div class="grid"><div class="card span-6"><h3>ANGREIFER · VERLUSTE '+lostAtk+'</h3>'+breakdown(atk)+'</div><div class="card span-6"><h3>VERTEIDIGER · VERLUSTE '+lostDef+'</h3>'+breakdown(def)+'</div><div class="card span-12"><h3>GEFECHTSAUSWERTUNG</h3><div class="statline"><span>Kampfrunden</span><b>'+rounds+'</b></div><div class="statline"><span>Simuliertes Trümmerfeld</span><b>'+fmt(debrisMetal)+' Metall · '+fmt(debrisCrystal)+' Kristall</b></div><div class="statline"><span>Simulierte Beute</span><b>'+fmt(loot.metal)+' Metall · '+fmt(loot.crystal)+' Kristall</b></div><p class="muted">Verluste, Trümmer und Beute sind reine Testwerte. Es wurden keine Ressourcen oder Einheiten verändert.</p></div></div>';
+}
+\nfunction renderFleet(){$("main").innerHTML=head("FLEET COMMAND","Flotte","Verfügbare Schiffe und laufende Einsätze.","HANGAR")+`<div class="grid"><div class="card span-12"><h3>VERFÜGBARE SCHIFFE</h3><div class="item-list">${SHIPS.map(s=>`<div class="item"><div class="item-icon">${s[2]}</div><div class="item-info"><b>${s[1]}</b><small>${s[3]} · Geschwindigkeit ${s[7]||"—"}</small></div><div class="item-meta"><b>${state.ships[s[0]]||0} verfügbar</b></div></div>`).join("")}</div></div><div class="card span-12"><h3>AKTIVE MISSIONEN</h3>${missionListHtml()}</div></div>`}
 const NPCS=[["npc1","Freie Händler","Friedlich","merchant"],["npc2","Verlassene Förderstation","Rohstoffziel","neutral"],["npc3","Piratenaußenposten","Feindlich","hostile"],["npc4","Korsarenflotte","Feindlich","hostile"],["npc5","Forschungs-Satellit","Friedlich","merchant"],["npc6","Plündererbasis","Feindlich","hostile"],["npc7","Alte Bergbaukolonie","Rohstoffziel","neutral"],["npc8","Söldnerstützpunkt","Feindlich","hostile"],["npc9","Versorgungskonvoi","Friedlich","merchant"],["npc10","Dunkle Signalquelle","Unbekannt","hostile"]];
 
 function missionDuration(npc,ship){const idx=NPCS.findIndex(n=>n[0]===npc[0]);const base=24+idx*7;const speed=Math.max(35,ship[7]||35);return Math.max(20,Math.round(base*100/ speed));}
@@ -258,10 +297,10 @@ function missionListHtml(){
 }
 function renderGalaxy(){$("main").innerHTML=head("DEEP SPACE NETWORK","Galaxie 1","Erkunde dein Sternensystem und sende Flotten auf Missionen.","SEKTOR 001")+'<div class="notice">Jede Mission benötigt ein verfügbares Schiff. Die Flotte fliegt zum Ziel, führt ihre Mission aus und kehrt anschließend zurück. Schiffe stehen währenddessen nicht zur Verfügung.</div><div class="section-title">SYSTEM 001 · KONTAKTÜBERSICHT</div><div class="galaxy-grid">'+NPCS.map((n,i)=>{const shipId=n[3]==="hostile"?"fighter":n[3]==="merchant"?"transport":"recycler",ship=SHIPS.find(s=>s[0]===shipId),available=state.ships[shipId]||0;return '<div class="system '+(n[3]==="hostile"?"hostile":"")+'"><div class="planet-dot"></div><b>'+n[1]+'</b><small>'+n[2]+' · 1:001:'+String(i+2).padStart(2,"0")+'</small><div class="mission-ship">'+ship[1]+': '+available+'</div><div style="margin-top:10px">'+btn("Flotte senden","mission:"+n[0],available<1,"muted-action")+'</div></div>'}).join("")+'</div><div class="section-title">AKTIVE MISSIONEN</div><div class="card">'+missionListHtml()+'</div><div class="section-title">LETZTE BERICHTE</div><div class="card">'+(state.battleLog.length?state.battleLog.slice(-8).reverse().map(x=>'<div class="statline"><span>'+escapeHtml(x)+'</span><b>✓</b></div>').join(""):'<div class="empty">Noch keine Missionsberichte vorhanden.</div>')+'</div>'}
 
-function render(){renderResources();({overview:renderOverview,buildings:renderBuildings,research:renderResearch,shipyard:renderShipyard,fleet:renderFleet,galaxy:renderGalaxy,ranking:renderRanking}[currentTab]||renderOverview)();if(currentTab==="buildings")$("main").insertAdjacentHTML("afterbegin",queuePanel("building","BAUWARTESCHLANGE"));if(currentTab==="research")$("main").insertAdjacentHTML("afterbegin",queuePanel("research","FORSCHUNGSWARTESCHLANGE"));if(currentTab==="shipyard")$("main").insertAdjacentHTML("afterbegin",queuePanel("shipyard","WERFT-WARTESCHLANGE"));}
+function render(){renderResources();({overview:renderOverview,buildings:renderBuildings,research:renderResearch,shipyard:renderShipyard,fleet:renderFleet,galaxy:renderGalaxy,ranking:renderRanking,battle:renderBattle}[currentTab]||renderOverview)();if(currentTab==="buildings")$("main").insertAdjacentHTML("afterbegin",queuePanel("building","BAUWARTESCHLANGE"));if(currentTab==="research")$("main").insertAdjacentHTML("afterbegin",queuePanel("research","FORSCHUNGSWARTESCHLANGE"));if(currentTab==="shipyard")$("main").insertAdjacentHTML("afterbegin",queuePanel("shipyard","WERFT-WARTESCHLANGE"));}
 function switchTab(tab){currentTab=tab;document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===tab));render()}
 document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>switchTab(n.dataset.tab)));
-$("main").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a.startsWith("tab:"))return switchTab(a.split(":")[1]);if(a.startsWith("build:")){const id=a.split(":")[1],c=buildingCost(id);if(state.queues.building.length>=5)return toast("Gebäudewarteschlange ist voll (max. 5).");if(!canPay(c))return toast("Nicht genügend Ressourcen.");pay(c);const duration=durationFor(c,30,1/Math.max(1,1+level("robot")*.08))*1000;enqueue("building",{id,label:BUILDINGS.find(x=>x[0]===id)[1],duration,finishAt:state.queues.building.length?null:Date.now()+duration});}
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a.startsWith("tab:"))return switchTab(a.split(":")[1]);if(a==="battle:simulate"){runBattleSimulation();return;}if(a.startsWith("build:")){const id=a.split(":")[1],c=buildingCost(id);if(state.queues.building.length>=5)return toast("Gebäudewarteschlange ist voll (max. 5).");if(!canPay(c))return toast("Nicht genügend Ressourcen.");pay(c);const duration=durationFor(c,30,1/Math.max(1,1+level("robot")*.08))*1000;enqueue("building",{id,label:BUILDINGS.find(x=>x[0]===id)[1],duration,finishAt:state.queues.building.length?null:Date.now()+duration});}
 else if(a.startsWith("research:")){const id=a.split(":")[1],r=RESEARCH.find(x=>x[0]===id);if(!r)return;const c=researchCost(r);if(state.queues.research.length)return toast("Forschungswarteschlange ist belegt.");if((state.research[id]||0)>=10)return toast("Maximalstufe erreicht.");if(!techUnlocked(r)||!canPay(c))return toast("Forschungslabor, Technologie-Voraussetzungen oder Ressourcen fehlen.");pay(c);const duration=durationFor(c,90,1/Math.max(1,1+level("lab")*.05))*1000;enqueue("research",{id,label:r[1]+" Stufe "+((state.research[id]||0)+1),duration,finishAt:Date.now()+duration});}
 else if(a.startsWith("ship:")){const id=a.split(":")[1],s=SHIPS.find(x=>x[0]===id);if(!s)return;const c=shipCost(s);if(state.queues.shipyard.length)return toast("Werft-Warteschlange ist belegt.");if(level("shipyard")<1||!canPay(c))return toast("Werft oder Ressourcen fehlen.");pay(c);const duration=shipBuildSeconds(s)*1000;enqueue("shipyard",{id,label:s[1],duration,finishAt:Date.now()+duration});}
 else if(a.startsWith("defenseunit:")){const id=a.split(":")[1],d=DEFENSES.find(x=>x[0]===id);if(!d)return;const c=defenseCost(d);if(state.queues.shipyard.length)return toast("Werft-Warteschlange ist belegt.");if(level("shipyard")<1||!canPay(c))return toast("Werft oder Ressourcen fehlen.");pay(c);const duration=defenseBuildSeconds(d)*1000;enqueue("shipyard",{id,label:d[1],category:"defense",duration,finishAt:Date.now()+duration});}
@@ -289,7 +328,8 @@ window.PG_GAME = {
         shipyard:Array.isArray(next.queues?.shipyard)?next.queues.shipyard:[]
       },
       missions:Array.isArray(next.missions)?next.missions:[],
-      battleLog:Array.isArray(next.battleLog)?next.battleLog:[]
+      battleLog:Array.isArray(next.battleLog)?next.battleLog:[],
+       battleReports:Array.isArray(next.battleReports)?next.battleReports:[]
     };
     state.last = Number(state.last) || Date.now();
     saveSilent();
