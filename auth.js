@@ -130,6 +130,18 @@
     modal.querySelector("#offlineDeuterium").textContent=format(gains.deuterium);
   }
 
+  async function syncServerBuildings(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const buildings=window.PG_GAME?.getState?.()?.buildings;
+    if(!buildings||typeof buildings!=="object")throw new Error("Lokale Gebäudedaten sind nicht verfügbar.");
+    const {data,error}=await client.rpc("sync_my_planet_buildings",{p_buildings:buildings});
+    if(error)throw error;
+    if(!data||typeof data!=="object")throw new Error("Der Server hat keine gültigen Gebäudedaten zurückgegeben.");
+    window.PG_SERVER_PLANET=data;
+    window.PG_GAME?.setServerPlanet?.(data);
+    return data;
+  }
+
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
@@ -148,7 +160,8 @@
         if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(planet);
         const economy=await collectServerResources();
         showOfflineProduction(planet,economy);
-        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Server-Ressourcen wurden aktualisiert.");
+        await syncServerBuildings();
+        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Gebäude und Ressourcen sind mit dem Server synchronisiert.");
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
       }
@@ -231,6 +244,7 @@
   }));
   window.PG_AUTH = {
     collectServerResources: collectServerResources,
+    syncServerBuildings: syncServerBuildings,
     renamePlanet: async (name) => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       if(!user) throw new Error("Bitte melde dich mit deinem Spielerkonto an.");
