@@ -9,6 +9,7 @@
   const configured = window.PG_SUPABASE_URL && window.PG_SUPABASE_ANON_KEY &&
     !window.PG_SUPABASE_URL.startsWith("YOUR_") && !window.PG_SUPABASE_ANON_KEY.startsWith("YOUR_");
   let client = null, user = null, syncEnabled = false, profileLoadedFor = null;
+  const CLOUD_SYNC_KEY="pg_cloud_sync_user_v1";
   let initPromise = null;
 
   function open(){ modal.hidden=false; if(configured) needClient().catch(e=>msg(e.message||"Sitzung konnte nicht geladen werden.",true)); }
@@ -146,6 +147,7 @@
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
     if(changedUser){syncEnabled=false;profileLoadedFor=null;}
+    syncEnabled=!!u && localStorage.getItem(CLOUD_SYNC_KEY)===u.id;
     showUser(u);
     if(u){
       if(profileLoadedFor!==u.id){
@@ -222,7 +224,7 @@
     if(error)throw error;
     const {error:rankError}=await client.rpc("refresh_my_commander_ranking");
     if(rankError) throw new Error("Spielstand gespeichert, aber Rangpunkte konnten nicht aktualisiert werden: "+rankError.message);
-    syncEnabled=true;lastAutoUploadAt=Date.now();if(!options.silent)msg("Spielstand und Rangpunkte wurden in der Cloud aktualisiert. Automatische Synchronisierung ist aktiv.");
+    syncEnabled=true;localStorage.setItem(CLOUD_SYNC_KEY,user.id);lastAutoUploadAt=Date.now();if(!options.silent)msg("Spielstand und Rangpunkte wurden in der Cloud aktualisiert. Automatische Synchronisierung ist aktiv.");
   }
   async function download(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
@@ -234,13 +236,13 @@
     if(!gameApi||typeof gameApi.setState!=="function") throw new Error("Spielmodul game.js ist nicht verfügbar. Der Cloud-Spielstand wurde NICHT geladen oder verändert. Bitte Seite neu laden (Strg+F5).");
     if(!data.save_data||typeof data.save_data!=="object") throw new Error("Der Cloud-Spielstand ist leer oder beschädigt. Dein lokaler Spielstand bleibt erhalten.");
     gameApi.setState(data.save_data);
-    syncEnabled=true;lastAutoUploadAt=Date.now();
+    syncEnabled=true;localStorage.setItem(CLOUD_SYNC_KEY,user.id);lastAutoUploadAt=Date.now();
     msg("Cloud-Spielstand geladen. Automatische Synchronisierung ist aktiv.");
   }
   $("cloudUpload").addEventListener("click",()=>authCall(upload));
   $("cloudDownload").addEventListener("click",()=>authCall(download));
   $("signOut").addEventListener("click",()=>authCall(async()=>{
-    syncEnabled=false;const {error}=await client.auth.signOut();if(error)throw error;showUser(null);msg("Abgemeldet. Du spielst weiter im Gastmodus.");
+    syncEnabled=false;localStorage.removeItem(CLOUD_SYNC_KEY);const {error}=await client.auth.signOut();if(error)throw error;showUser(null);msg("Abgemeldet. Du spielst weiter im Gastmodus.");
   }));
   window.PG_AUTH = {
     collectServerResources: collectServerResources,
