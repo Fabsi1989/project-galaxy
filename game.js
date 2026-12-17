@@ -93,6 +93,29 @@ function load(){
 function save(){state.last=Date.now();localStorage.setItem("pg_save",JSON.stringify(state));toast("Spielstand gespeichert.");}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function level(id){return state.buildings[id]||0}
+function ratesForBuilding(id,next=false){
+ const lv={...state.buildings};if(next)lv[id]=(lv[id]||0)+1;
+ const power=(lv.solar||0)*28+(lv.fusion||0)*180;
+ const need=(lv.metalMine||0)*10+(lv.crystalMine||0)*12+(lv.deutMine||0)*18+(lv.fusion||0)*8;
+ const ratio=need?Math.min(1,power/need):1;
+ return {metal:(lv.metalMine||0)*30*ratio,crystal:(lv.crystalMine||0)*18*ratio,deut:(lv.deutMine||0)*10*ratio,power,need,ratio};
+}
+function buildingMetrics(id){
+ const now=ratesForBuilding(id,false),next=ratesForBuilding(id,true),capsNow=caps(),lv=level(id);
+ const capNext={metal:5000+(level("metalStore")+(id==="metalStore"?1:0))*5000,crystal:5000+(level("crystalStore")+(id==="crystalStore"?1:0))*5000,deut:5000+(level("deutTank")+(id==="deutTank"?1:0))*5000};
+ const unit={metal:"Metall",crystal:"Kristall",deut:"Deuterium"};
+ if(["metalMine","crystalMine","deutMine"].includes(id)){
+  const key={metalMine:"metal",crystalMine:"crystal",deutMine:"deut"}[id];
+  return '<div class="building-metrics"><span>Aktuell: <b>'+fmt(now[key])+' '+unit[key]+'/h</b></span><span>Nächste Stufe: <b>'+fmt(next[key])+' '+unit[key]+'/h</b></span></div>';
+ }
+ if(id==="solar"||id==="fusion")return '<div class="building-metrics"><span>Energie aktuell: <b>'+fmt(now.power)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt(next.power)+'</b></span><small>Energieeinheiten, keine Rohstoffproduktion.</small></div>';
+ if(id==="metalStore"||id==="crystalStore"||id==="deutTank"){
+  const key={metalStore:"metal",crystalStore:"crystal",deutTank:"deut"}[id];
+  return '<div class="building-metrics"><span>Kapazität aktuell: <b>'+fmt(capsNow[key])+'</b></span><span>Nächste Stufe: <b>'+fmt(capNext[key])+'</b></span></div>';
+ }
+ const effects={robot:"Verkürzt Bauzeiten (derzeitiger Bonus wird bei der Bauzeitberechnung berücksichtigt).",shipyard:"Ermöglicht den Schiffsbau und beeinflusst die Werft-Bauzeit.",lab:"Schaltet Forschungen frei und verkürzt Forschungszeiten.",defense:"Verteidigungs-Infrastruktur; konkrete Abwehranlagen folgen im nächsten Ausbauschritt."};
+ return '<div class="building-metrics"><span>Aktuelle Stufe: <b>'+lv+'</b></span><span>Nächste Stufe: <b>'+(lv+1)+'</b></span><small>'+(effects[id]||"Keine direkte Rohstoffproduktion pro Stunde.")+'</small></div>';
+}
 function rates(){const power=level("solar")*28+level("fusion")*180;const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;return {metal:level("metalMine")*30*ratio,crystal:level("crystalMine")*18*ratio,deut:level("deutMine")*10*ratio,power,need,ratio}}
 function caps(){return {metal:5000+level("metalStore")*5000,crystal:5000+level("crystalStore")*5000,deut:5000+level("deutTank")*5000}}
 function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.last)/3600000));const r=rates(),c=caps();["metal","crystal","deut"].forEach(k=>state[k]=Math.min(c[k],state[k]+r[k]*hours));state.last=now;processQueues(now);processMissions(now);renderResources();if(["overview","buildings","research","shipyard","fleet","galaxy"].includes(currentTab))render()}
@@ -156,7 +179,14 @@ function renderOverview(){const r=rates();const serverCard=serverPlanet?'<div cl
 <div class="card span-4"><h3>⌖ KOLONIESTATUS</h3><div class="statline"><span>Gebäude-Level gesamt</span><b>${Object.values(state.buildings).reduce((a,b)=>a+b,0)}</b></div><div class="statline"><span>Schiffe in Hangar</span><b>${Object.values(state.ships).reduce((a,b)=>a+b,0)}</b></div><div class="statline"><span>Forschungen</span><b>${Object.values(state.research).reduce((a,b)=>a+b,0)}</b></div><div class="statline"><span>Aktive Missionen</span><b>${state.missions.length}</b></div></div>
 <div class="card span-6"><h3>▦ INFRASTRUKTUR</h3><div class="item-list">${BUILDINGS.slice(0,4).map(b=>`<div class="statline"><span>${b[2]} ${b[1]}</span><b>Stufe ${level(b[0])}</b></div>`).join("")}</div>${btn("Gebäude verwalten →","tab:buildings",false,"muted-action")}</div>
 <div class="card span-6"><h3>✧ FLOTTENKOMMANDO</h3><div class="statline"><span>Gesamtbestand</span><b>${Object.values(state.ships).reduce((a,b)=>a+b,0)} Schiffe</b></div><div class="statline"><span>Forschungslabor</span><b>Stufe ${level("lab")}</b></div><p class="sub">Errichte eine Werft, um deine ersten Raumschiffe zu bauen.</p>${btn("Zur Werft →","tab:shipyard",false,"muted-action")}</div></div><div class="footer-note">PROJECT GALAXY · BUILD 0.1.0 · Fortschritt wird lokal in diesem Browser gespeichert.</div>`}
-function renderBuildings(){ $("main").innerHTML=head("INFRASTRUCTURE","Gebäude","Baue deine Kolonie aus und steigere die Produktion.","BAUVERWALTUNG")+`<div class="notice">Bis zu 5 Gebäude können vorgemerkt werden. Jeder Bau startet automatisch erst, wenn der vorherige Auftrag abgeschlossen ist. Ressourcen werden beim Einreihen abgezogen.</div><div class="section-title">PLANETARE INFRASTRUKTUR</div><div class="item-list">${BUILDINGS.map(b=>{const c=buildingCost(b[0]);const full=(state.queues?.building||[]).length>=5;return `<div class="item"><div class="item-icon">${b[2]}</div><div class="item-info"><b>${b[1]} <span style="color:var(--cyan)">Stufe ${level(b[0])}</span></b><small>${b[3]}</small></div><div class="item-meta"><b>${costText(c)}</b>${btn("In Warteschlange","build:"+b[0],full||!canPay(c))}</div></div>`}).join("")}</div>`}
+function renderBuildings(){
+ $("main").innerHTML=head("INFRASTRUCTURE","Gebäude","Sieh Produktion, Kapazität und den direkten Effekt deiner nächsten Ausbaustufe.","BAUVERWALTUNG")+
+ '<div class="notice">Die Produktionswerte zeigen deine aktuelle Kolonie und den Vergleich, wenn du genau dieses Gebäude um eine Stufe erhöhst. Energieüberschüsse oder -defizite wirken sich direkt auf die Minenproduktion aus.</div>'+
+ '<div class="section-title">PLANETARE INFRASTRUKTUR · PRODUKTION & NÄCHSTE STUFE</div><div class="item-list">'+BUILDINGS.map(b=>{
+  const c=buildingCost(b[0]),full=(state.queues?.building||[]).length>=5;
+  return '<div class="item building-item"><div class="item-icon">'+b[2]+'</div><div class="item-info"><b>'+b[1]+' <span style="color:var(--cyan)">Stufe '+level(b[0])+'</span></b><small>'+b[3]+'</small>'+buildingMetrics(b[0])+'</div><div class="item-meta"><b>'+costText(c)+'</b>'+btn("In Warteschlange","build:"+b[0],full||!canPay(c))+'</div></div>';
+ }).join("")+'</div>';
+}
 function techRequirementText(r){const req=r[6]||{},parts=[];if(req.lab)parts.push("Forschungslabor Stufe "+req.lab);for(const [id,lvl] of Object.entries(req.tech||{})){const dep=RESEARCH.find(x=>x[0]===id);parts.push((dep?dep[1]:id)+" Stufe "+lvl);}return parts.join(" · ")||"Keine weiteren Voraussetzungen";}
 function techUnlocked(r){const req=r[6]||{};return level("lab")>=(req.lab||1)&&Object.entries(req.tech||{}).every(([id,lvl])=>(state.research[id]||0)>=lvl);}
 function renderResearch(){
@@ -166,7 +196,7 @@ function renderResearch(){
  const cards=branches.map(branch=>'<section class="tech-branch"><div class="tech-branch-head"><span>'+branch+'</span><small>'+RESEARCH.filter(r=>r[7]===branch).length+' Technologien</small></div><div class="tech-branch-nodes">'+RESEARCH.filter(r=>r[7]===branch).map(r=>{
   const lvl=state.research[r[0]]||0,c=researchCost(r),unlocked=techUnlocked(r),isActive=active?.id===r[0],maxed=lvl>=10,affordable=canPay(c)&&Object.values(c).some(v=>v>0);
   const status=maxed?"MAXIMAL":isActive?"IN FORSCHUNG":unlocked?"FREIGESCHALTET":"GESPERRT";
-  return '<article class="tech-node '+(maxed?"tech-maxed":isActive?"tech-active":unlocked?"tech-unlocked":"tech-locked")+'"><div class="tech-node-top"><span class="tech-symbol">⌘</span><span class="tech-status">'+status+'</span></div><h3>'+r[1]+'</h3><p>'+r[2]+'</p><div class="tech-level">STUFE <b>'+lvl+'</b> / 10</div><div class="tech-req"><small>VORAUSSETZUNGEN</small>'+techRequirementText(r)+'</div><div class="tech-cost">'+(Object.values(c).some(v=>v>0)?costText(c):"Spezialanforderung")+'</div>'+btn(maxed?"Maximalstufe":isActive?"Läuft …":unlocked?"Erforschen":"Voraussetzungen fehlen","research:"+r[0],maxed||isActive||!unlocked||!affordable||!!active)+'</article>';
+  return '<article class="tech-node '+(maxed?"tech-maxed":isActive?"tech-active":unlocked?"tech-unlocked":"tech-locked")+'"><div class="tech-node-top"><span class="tech-symbol">⌘</span><span class="tech-status">'+status+'</span></div><h3>'+r[1]+'</h3><p>'+r[2]+'</p><div class="tech-level">AKTUELL <b>'+lvl+'</b> · NÄCHSTE STUFE <b>'+(lvl+1)+'</b> / 10</div><div class="tech-req"><small>VORAUSSETZUNGEN</small>'+techRequirementText(r)+'</div><div class="tech-cost"><small>KOSTEN DER NÄCHSTEN STUFE</small>'+(Object.values(c).some(v=>v>0)?costText(c):"Spezialanforderung")+'</div>'+btn(maxed?"Maximalstufe":isActive?"Läuft …":unlocked?"Erforschen":"Voraussetzungen fehlen","research:"+r[0],maxed||isActive||!unlocked||!affordable||!!active)+'</article>';
  }).join("")+'</div></section>').join("");
  $("main").innerHTML=head("TECHNOLOGY NETWORK","Technologiebaum","Entwickle dein Imperium entlang sieben miteinander verknüpfter Forschungszweige.","GALAKTISCHES FORSCHUNGSNETZWERK")+
  '<div class="tech-summary"><div><small>TECHNOLOGIEN ENTDECKT</small><b>'+completed+' / '+RESEARCH.length+'</b></div><div><small>FORSCHUNGSLABOR</small><b>STUFE '+level("lab")+'</b></div><div><small>AKTIVE FORSCHUNG</small><b>'+(active?escapeHtml(active.label):"Keine")+'</b></div></div>'+
