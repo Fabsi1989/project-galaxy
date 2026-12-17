@@ -171,7 +171,8 @@
     msg("Kommandantenprofil gespeichert! Dein Name ist jetzt öffentlich sichtbar.");
   }));
 
-  async function upload(){
+  let lastAutoUploadAt=0,autoUploadInProgress=false;
+  async function upload(options={}){
     if(!user)throw new Error("Bitte zuerst anmelden.");
     const gameApi=window.PG_GAME;
     if(!gameApi||typeof gameApi.getState!=="function") throw new Error("Spielmodul game.js wurde nicht gestartet. Bitte Seite neu laden (Strg+F5); dein Cloud-Spielstand wurde nicht verändert.");
@@ -180,7 +181,7 @@
     if(error)throw error;
     const {error:rankError}=await client.rpc("refresh_my_commander_ranking");
     if(rankError) throw new Error("Spielstand gespeichert, aber Rangpunkte konnten nicht aktualisiert werden: "+rankError.message);
-    syncEnabled=true;msg("Spielstand und Rangpunkte wurden in der Cloud aktualisiert. Automatische Synchronisierung ist aktiv.");
+    syncEnabled=true;lastAutoUploadAt=Date.now();if(!options.silent)msg("Spielstand und Rangpunkte wurden in der Cloud aktualisiert. Automatische Synchronisierung ist aktiv.");
   }
   async function download(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
@@ -192,7 +193,7 @@
     if(!gameApi||typeof gameApi.setState!=="function") throw new Error("Spielmodul game.js ist nicht verfügbar. Der Cloud-Spielstand wurde NICHT geladen oder verändert. Bitte Seite neu laden (Strg+F5).");
     if(!data.save_data||typeof data.save_data!=="object") throw new Error("Der Cloud-Spielstand ist leer oder beschädigt. Dein lokaler Spielstand bleibt erhalten.");
     gameApi.setState(data.save_data);
-    syncEnabled=true;
+    syncEnabled=true;lastAutoUploadAt=Date.now();
     msg("Cloud-Spielstand geladen. Automatische Synchronisierung ist aktiv.");
   }
   $("cloudUpload").addEventListener("click",()=>authCall(upload));
@@ -238,11 +239,18 @@
     catch(e){msg("Server-Wirtschaft konnte nicht aktualisiert werden: "+(e.message||"Unbekannter Fehler"),true);}
   },60000);
 
-  // Autosave only after the player explicitly chooses upload or cloud restore.
+  // Configurable cloud autosave: 5 or 10 minutes, after the player has opted into cloud sync.
   setInterval(async()=>{
-    if(!client||!user||!syncEnabled)return;
-    try{await upload();}catch(e){msg("Cloud-Synchronisierung fehlgeschlagen: "+(e.message||"Unbekannter Fehler"),true);}
-  },30000);
+    if(!client||!user||!syncEnabled||autoUploadInProgress)return;
+    let minutes=5;
+    try{const prefs=JSON.parse(localStorage.getItem("pg_preferences_v1")||"{}");minutes=[5,10].includes(Number(prefs.cloudAutoSaveMinutes))?Number(prefs.cloudAutoSaveMinutes):5;}catch{}
+    if(!lastAutoUploadAt)lastAutoUploadAt=Date.now();
+    if(Date.now()-lastAutoUploadAt<minutes*60000)return;
+    autoUploadInProgress=true;
+    try{await upload({silent:true});msg("Cloud-Spielstand automatisch gespeichert.");}
+    catch(e){msg("Automatischer Cloud-Upload fehlgeschlagen: "+(e.message||"Unbekannter Fehler"),true);}
+    finally{autoUploadInProgress=false;}
+  },15000);
 
   showUser(null);
   if(!configured) msg("Gastmodus aktiv. Für Konten und Cloud-Speicherung muss Supabase zuerst eingerichtet werden.");
