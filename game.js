@@ -45,15 +45,34 @@ function load(){
   try{
     const s=JSON.parse(localStorage.getItem("pg_save"));
     if(!s||typeof s!=="object")return fresh();
-    const buildings=s.buildings||{},ships=s.ships||{},research=s.research||{},queues=s.queues||{};
+    const base=fresh();
+    const buildings=s.buildings&&typeof s.buildings==="object"?s.buildings:{};
+    const ships=s.ships&&typeof s.ships==="object"?s.ships:{};
+    const research=s.research&&typeof s.research==="object"?s.research:{};
+    const rawQueues=s.queues&&typeof s.queues==="object"?s.queues:{};
+    const queues={
+      building:Array.isArray(rawQueues.building)?rawQueues.building:[],
+      research:Array.isArray(rawQueues.research)?rawQueues.research:[],
+      shipyard:Array.isArray(rawQueues.shipyard)?rawQueues.shipyard:[]
+    };
+    const missions=Array.isArray(s.missions)?s.missions:[];
+    const battleLog=Array.isArray(s.battleLog)?s.battleLog:[];
     const hasProgress=Object.values(buildings).some(v=>Number(v)>0)||
       Object.values(ships).some(v=>Number(v)>0)||Object.values(research).some(v=>Number(v)>0)||
-      Object.values(queues).some(q=>Array.isArray(q)&&q.length>0)||
-      (Array.isArray(s.missions)&&s.missions.length>0);
+      Object.values(queues).some(q=>q.length>0)||missions.length>0;
     const hasResources=["metal","crystal","deut"].some(k=>Number(s[k])>0);
-    // Repair only a completely empty/corrupt save; never overwrite a save with actual progress.
-    if(!hasProgress&&!hasResources)return fresh();
-    return {...fresh(),...s,queues:{...fresh().queues,...queues}};
+    // Restore the starter colony if the stored save is completely empty.
+    if(!hasProgress&&!hasResources)return base;
+    return {
+      ...base,...s,
+      metal:Number.isFinite(Number(s.metal))?Number(s.metal):base.metal,
+      crystal:Number.isFinite(Number(s.crystal))?Number(s.crystal):base.crystal,
+      deut:Number.isFinite(Number(s.deut))?Number(s.deut):base.deut,
+      buildings:{...base.buildings,...buildings},
+      ships:{...base.ships,...ships},
+      research:{...base.research,...research},
+      queues,missions,battleLog
+    };
   }catch{return fresh()}
 }
 function save(){state.last=Date.now();localStorage.setItem("pg_save",JSON.stringify(state));toast("Spielstand gespeichert.");}
