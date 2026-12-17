@@ -144,7 +144,9 @@
     const data=window.PG_GAME.getState();
     const {error}=await client.from("game_saves").upsert({user_id:user.id,save_data:data,updated_at:new Date().toISOString()},{onConflict:"user_id"});
     if(error)throw error;
-    syncEnabled=true;msg("Spielstand wurde in die Cloud hochgeladen. Automatische Synchronisierung ist aktiv.");
+    const {error:rankError}=await client.rpc("refresh_my_commander_ranking");
+    if(rankError) throw new Error("Spielstand gespeichert, aber Rangpunkte konnten nicht aktualisiert werden: "+rankError.message);
+    syncEnabled=true;msg("Spielstand und Rangpunkte wurden in der Cloud aktualisiert. Automatische Synchronisierung ist aktiv.");
   }
   async function download(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
@@ -162,11 +164,13 @@
   window.PG_AUTH = {
     loadLeaderboard: async () => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      const {data:sessionData}=await client.auth.getSession();
+      const currentUserId=sessionData.session?.user?.id||null;
       const {data,error}=await client.from("commander_rankings")
         .select("user_id,building_points,research_points,fleet_points,total_points,updated_at,commander_profiles!inner(commander_name)")
         .order("total_points",{ascending:false}).order("updated_at",{ascending:true}).limit(100);
       if(error) throw error;
-      return data||[];
+      return {rows:data||[],currentUserId};
     }
   };
 
