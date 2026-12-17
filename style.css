@@ -91,3 +91,16 @@
 .unit-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9ebbd2;font-size:9px;flex-wrap:wrap}
 .unit-footer .action{font-size:9px}
 @media(max-width:700px){.unit-grid{grid-template-columns:1fr}}
+
+
+/* Battle simulator layout */
+.battle-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.battle-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 11px;background:#0b1726;border:1px solid #20344b;border-radius:9px;color:#dcecff;font-size:12px;line-height:1.35}
+.battle-pick>span{min-width:0}
+.battle-pick small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.battle-pick input{width:64px;flex:0 0 64px;background:#07111d;border:1px solid #34516c;border-radius:7px;color:#eafaff;padding:8px;text-align:center;font:600 12px Inter}
+.battle-select{display:block;width:100%;max-width:100%;background:#0b1726;border:1px solid #34516c;border-radius:8px;color:#eafaff;padding:11px;font:12px Inter;margin:4px 0 12px}
+.battle-target-info{padding:12px;background:#0b1726;border:1px solid #20344b;border-radius:9px;color:var(--muted);font-size:11px;line-height:1.5;margin-bottom:12px}
+.battle-pick input:focus,.battle-select:focus{outline:2px solid #42c8e8;outline-offset:1px}
+@media(max-width:900px){.span-6{grid-column:span 12}.battle-picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.battle-picks{grid-template-columns:1fr}.battle-pick input{width:58px;flex-basis:58px}}
