@@ -239,12 +239,12 @@ function renderBattle(){
  $("main").innerHTML=head("COMBAT SIMULATION","Kampfsimulator","Teste deine Flottenaufstellung gegen simulierte NPC-Gegner. Keine Einheiten werden verbraucht.","TAKTIKZENTRALE")+
  '<div class="notice">⚠ SIMULATION: Dies ist ein lokaler Testkampf gegen vordefinierte Gegner. Deine Schiffe und Verteidigungen werden nicht verbraucht. Das ist noch kein echter PvP-Angriff.</div>'+
  '<div class="grid"><div class="card span-6"><h3>ANGRIFFSFLOTTE</h3><div class="battle-picks">'+fleet+'</div><p class="muted">Waffen-, Schild- und Panzerungsforschung fließen in die Werte ein.</p></div>'+
- '<div class="card span-6"><h3>VERTEIDIGER WÄHLEN</h3><select id="battleTarget" class="battle-select">'+BATTLE_TARGETS.map(t=>'<option value="'+t[0]+'">'+t[1]+' · '+t[2]+'</option>').join("")+'</select><div class="battle-target-info" id="battleTargetInfo">NPC-Verteidigung wird beim Start geladen.</div><button class="primary-btn" data-action="battle:simulate">⚔ Kampf simulieren</button></div></div>'+
+ '<div class="card span-6"><h3>VERTEIDIGER WÄHLEN</h3><select id="battleTarget" class="battle-select">'+BATTLE_TARGETS.map(t=>'<option value="'+t[0]+'">'+t[1]+' · '+t[2]+'</option>').join("")+'</select><div class="battle-target-info" id="battleTargetInfo">NPC-Verteidigung wird beim Start geladen.</div>'+btn("⚔ Kampf simulieren","battle:simulate",false)+'</div></div>'+
  '<div id="battleResult"></div><div class="section-title">LETZTE KAMPFBERICHTE</div><div class="card">'+(reports.length?reports.map(r=>'<div class="statline"><span>'+escapeHtml(r.target)+' · '+escapeHtml(r.result)+' · '+new Date(r.at).toLocaleString("de-DE")+'</span><b>'+fmt(r.rounds)+' Runden</b></div>').join(""):'<div class="empty">Noch keine Simulationen durchgeführt.</div>')+'</div>';
 }
 function runBattleSimulation(){
  const target=BATTLE_TARGETS.find(t=>t[0]===$("battleTarget")?.value)||BATTLE_TARGETS[0];
- const attacker=SHIPS.map(s=>({id:s[0],name:s[1],count:Math.max(0,Math.min(state.ships[s[0]]||0,Math.floor(Number($("main").querySelector('[data-battle-ship="'+s[0]+'"]')?.value)||0))),attack:shipStats(s).attack,shield:shipStats(s).shield,hull:shipStats(s).hull})).filter(x=>x.count>0);
+ const attacker=SHIPS.map(s=>({id:s[0],name:s[1],count:Math.max(0,Math.min(state.ships[s[0]]||0,Math.floor(Number($("main").querySelector('[data-battle-ship="'+s[0]+'"]')?.value)||0))),attack:Math.round(shipStats(s).attack*(1+(state.research.weaponsTech||0)*0.1)),shield:shipStats(s).shield,hull:shipStats(s).hull})).filter(x=>x.count>0);
  if(!attacker.length)return toast("Wähle mindestens ein verfügbares Schiff.");
  const defenderShips=target[3].map(x=>{const s=SHIPS.find(y=>y[0]===x.id);const st=shipStats(s);return {id:s[0],name:s[1],count:x.count,attack:st.attack,shield:st.shield,hull:st.hull};});
  const defenderDefs=target[4].map(x=>{const d=DEFENSES.find(y=>y[0]===x.id);return {id:d[0],name:d[1],count:x.count,attack:d[7],shield:0,hull:d[8]};});
