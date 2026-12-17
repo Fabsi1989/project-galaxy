@@ -136,8 +136,8 @@ function renderResources(){const r=rates();$("metal").textContent=fmt(state.meta
 function costText(c){return Object.entries(c).filter(([k,v])=>v>0).map(([k,v])=>({metal:"M",crystal:"K",deut:"D"}[k]+" "+fmt(v))).join(" · ")}
 function canPay(c){return Object.entries(c).every(([k,v])=>state[k]>=v)}
 function pay(c){Object.entries(c).forEach(([k,v])=>state[k]-=v)}
-function buildingCost(id){const base=COSTS[id];const queued=(state.queues?.building||[]).filter(job=>job.id===id).length;const l=level(id)+queued;const mult=Math.pow(1.55,l);return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,Math.floor(v*mult)]))}
-function researchCost(r){return {metal:Math.floor(r[3]*Math.pow(1.8,state.research[r[0]]||0)),crystal:Math.floor(r[4]*Math.pow(1.8,state.research[r[0]]||0)),deut:Math.floor(r[5]*Math.pow(1.8,state.research[r[0]]||0))}}
+function buildingCost(id){const base=COSTS[id];const queued=(state.queues?.building||[]).filter(job=>job.id===id).length;const l=level(id)+queued;const mult=Math.pow(1.5,l);return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,Math.floor(v*mult)]))}
+function researchCost(r){return {metal:Math.floor(r[3]*Math.pow(1.7,state.research[r[0]]||0)),crystal:Math.floor(r[4]*Math.pow(1.7,state.research[r[0]]||0)),deut:Math.floor(r[5]*Math.pow(1.7,state.research[r[0]]||0))}}
 function shipCost(s){return {metal:s[4],crystal:s[5],deut:s[6]}}
 function shipStats(s){const id=s[0],w=state.research.weaponsTech||0,a=state.research.armorTech||0,sh=state.research.shieldTech||0;return {attack:Math.round(s[8]||100),shield:Math.round((s[9]||80)*(1+sh*.1)),hull:Math.round((s[10]||250)*(1+a*.1)),cargo:s[11]||0,speed:s[7]||0,flightFuel:s[6]||0,weaponBonus:Math.round(w*10),armorBonus:Math.round(a*10)}}
 function shipBuildSeconds(s){return durationFor(shipCost(s),45,1/Math.max(1,1+level("shipyard")*.04));}
@@ -145,7 +145,7 @@ function defenseCost(d){return {metal:d[4],crystal:d[5],deut:d[6]}}
 function defenseBuildSeconds(d){return durationFor(defenseCost(d),35,1/Math.max(1,1+level("robot")*.04));}
 function btn(label,action,disabled=false,extra=""){return `<button class="action ${extra}" data-action="${action}" ${disabled?"disabled":""}>${label}</button>`}
 function head(kicker,title,sub,tag="COMMAND CENTER"){return `<div class="page-head"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div><span class="tag">${tag}</span></div>`}
-function durationFor(cost,base,discount=1){return Math.max(10,Math.round((base+Object.values(cost).reduce((a,b)=>a+b,0)*0.12)*discount));}
+function durationFor(cost,base,discount=1){return Math.max(10,Math.round((base+Object.values(cost).reduce((a,b)=>a+b,0)*0.09)*discount));}
 function queueTime(ms){const sec=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
 function processQueues(now=Date.now()){state.queues=state.queues||{building:[],research:[],shipyard:[]};for(const kind of ["building","research","shipyard"]){const q=state.queues[kind]||[];while(q.length&&q[0].finishAt&&q[0].finishAt<=now){const job=q.shift(),completedAt=job.finishAt;if(kind==="building")state.buildings[job.id]=(state.buildings[job.id]||0)+1;else if(kind==="research")state.research[job.id]=(state.research[job.id]||0)+1;else if(job.category==="defense"){state.defenses=state.defenses||{};state.defenses[job.id]=(state.defenses[job.id]||0)+1;}else state.ships[job.id]=(state.ships[job.id]||0)+1;state.battleLog.push(job.label+" abgeschlossen.");if(q.length&&!q[0].finishAt)q[0].finishAt=completedAt+q[0].duration;}}}
 function enqueue(kind,job){state.queues=state.queues||{building:[],research:[],shipyard:[]};const q=state.queues[kind]||(state.queues[kind]=[]);const limit=kind==="building"?5:1;if(q.length>=limit)return toast(kind==="building"?"Gebäudewarteschlange ist voll (max. 5).":"Warteschlange ist belegt.");if(q.length)job.finishAt=null;q.push(job);saveSilent();toast(job.label+" in die Warteschlange aufgenommen.");render();}
@@ -153,7 +153,7 @@ function queuePanel(kind,title){const q=state.queues?.[kind]||[];if(!q.length)re
 // Commander ranking: one point per 1,000 resources invested in buildings, research and ships.
 function rankingScore(){
   let bRes=0,rRes=0,fRes=0;
-  for(const [id] of BUILDINGS){const base=COSTS[id],count=level(id);for(let lv=0;lv<count;lv++){const factor=Math.pow(1.55,lv);bRes+=Object.values(base).reduce((sum,value)=>sum+Math.floor(value*factor),0);}}
+  for(const [id] of BUILDINGS){const base=COSTS[id],count=level(id);for(let lv=0;lv<count;lv++){const factor=Math.pow(1.5,lv);bRes+=Object.values(base).reduce((sum,value)=>sum+Math.floor(value*factor),0);}}
   for(const r of RESEARCH){const count=state.research[r[0]]||0;for(let lv=0;lv<count;lv++){const factor=Math.pow(1.8,lv);rRes+=Math.floor(r[3]*factor)+Math.floor(r[4]*factor)+Math.floor(r[5]*factor);}}
   for(const ship of SHIPS) fRes+=(state.ships[ship[0]]||0)*(ship[4]+ship[5]+ship[6]);
   const buildingPoints=Math.floor(bRes/1000),researchPoints=Math.floor(rRes/1000),fleetPoints=Math.floor(fRes/1000),total=buildingPoints+researchPoints+fleetPoints;
