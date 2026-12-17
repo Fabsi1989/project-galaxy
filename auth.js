@@ -154,7 +154,7 @@
     if(error)throw error;
     if(!data){msg("Noch kein Cloud-Spielstand vorhanden. Lade zuerst deinen lokalen Spielstand hoch.");return;}
     if(!confirm("Cloud-Spielstand vom "+new Date(data.updated_at).toLocaleString("de-DE")+" laden? Dein aktueller lokaler Stand wird dadurch ersetzt."))return;
-    window.PG_GAME.setState(data.save_data);syncEnabled=true;msg("Cloud-Spielstand geladen. Automatische Synchronisierung ist aktiv.");
+    if(!window.PG_GAME||typeof window.PG_GAME.setState!=="function")throw new Error("Die Spieloberfläche ist noch nicht bereit. Bitte Seite neu laden und erneut versuchen.");window.PG_GAME.setState(data.save_data);syncEnabled=true;msg("Cloud-Spielstand geladen. Automatische Synchronisierung ist aktiv.");
   }
   $("cloudUpload").addEventListener("click",()=>authCall(upload));
   $("cloudDownload").addEventListener("click",()=>authCall(download));
