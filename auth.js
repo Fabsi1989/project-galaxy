@@ -9,8 +9,9 @@
   const configured = window.PG_SUPABASE_URL && window.PG_SUPABASE_ANON_KEY &&
     !window.PG_SUPABASE_URL.startsWith("YOUR_") && !window.PG_SUPABASE_ANON_KEY.startsWith("YOUR_");
   let client = null, user = null, syncEnabled = false, profileLoadedFor = null;
+  let initPromise = null;
 
-  function open(){ modal.hidden=false; }
+  function open(){ modal.hidden=false; if(configured) needClient().catch(e=>msg(e.message||"Sitzung konnte nicht geladen werden.",true)); }
   function close(){ modal.hidden=true; }
   $("accountBtn").addEventListener("click", open);
   $("closeAccount").addEventListener("click", close);
@@ -53,19 +54,36 @@
     if(!configured){ msg("Cloud noch nicht eingerichtet: Supabase-URL und Publishable Key in config.js prüfen.",true); return false; }
     if(!client){
       if(!window.supabase?.createClient){msg("Supabase-Bibliothek konnte nicht geladen werden.",true);return false;}
-      client=window.supabase.createClient(window.PG_SUPABASE_URL,window.PG_SUPABASE_ANON_KEY);
-      const {data,error}=await client.auth.getSession();
-      if(error) throw error;
-      if(data.session) await onSession(data.session);
-      client.auth.onAuthStateChange((_event,session)=>{ setTimeout(()=>onSession(session),0); });
+      client=window.supabase.createClient(window.PG_SUPABASE_URL,window.PG_SUPABASE_ANON_KEY,{
+        auth:{
+          persistSession:true,
+          autoRefreshToken:true,
+          detectSessionInUrl:true,
+          storageKey:"project-galaxy-auth"
+        }
+      });
+      client.auth.onAuthStateChange((_event,session)=>{
+        // Keep auth callbacks short; profile/database work runs outside the callback.
+        setTimeout(()=>onSession(session),0);
+      });
     }
+    if(!initPromise){
+      initPromise=(async()=>{
+        const {data,error}=await client.auth.getSession();
+        if(error) throw error;
+        await onSession(data.session);
+      })().catch(error=>{initPromise=null;throw error;});
+    }
+    await initPromise;
     return true;
   }
   async function onSession(session){
     const u=session?.user||null;
+    const changedUser=user?.id!==u?.id;
+    if(changedUser){syncEnabled=false;profileLoadedFor=null;}
     showUser(u);
-    syncEnabled=false;
     if(u){
+      if(profileLoadedFor===u.id) return;
       try{await loadCommanderProfile(u);}
       catch(e){msg("Profil konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler"),true);}
     } else msg("Gastmodus: Dein Spielstand bleibt auf diesem Gerät.");
@@ -137,4 +155,8 @@
 
   showUser(null);
   if(!configured) msg("Gastmodus aktiv. Für Konten und Cloud-Speicherung muss Supabase zuerst eingerichtet werden.");
+  else {
+    // Restore the saved login as soon as the game starts, without requiring a button click.
+    needClient().catch(e=>msg("Anmeldesitzung konnte nicht wiederhergestellt werden: "+(e.message||"Bitte erneut anmelden."),true));
+  }
 })();
