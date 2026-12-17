@@ -109,6 +109,8 @@
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
       }
+      // A successful login should always leave the entry/account screen, even if the optional planet RPC fails.
+      window.PG_ENTER_GAME?.();
     } else {
       window.PG_SERVER_PLANET=null;
       if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(null);
