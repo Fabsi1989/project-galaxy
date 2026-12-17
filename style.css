@@ -41,3 +41,31 @@
 
 .queue-panel{margin-bottom:16px;padding:14px 16px;border:1px solid #28546b;border-radius:12px;background:linear-gradient(120deg,#0d2435,#0b1725)}.queue-panel h3{margin:0 0 10px;color:#8eeeff;font:600 10px Orbitron;letter-spacing:1.2px}.queue-empty{font-size:10px;color:var(--muted);padding:5px 0}.queue-job{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}.queue-job b,.queue-job span{display:block}.queue-job b{font-size:11px;color:#e5f7ff}.queue-job span{font-size:9px;color:#91a9c2;margin-top:4px}.queue-job strong{font:700 14px Orbitron;color:#b9f5ff}.queue-progress{grid-column:1/-1;height:6px;border-radius:8px;background:#1a3043;overflow:hidden}.queue-progress i{display:block;height:100%;background:linear-gradient(90deg,#2c92c5,#55e0ed)}
 .mission-list{display:grid;gap:12px}.mission-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px;border:1px solid #20384e;border-radius:10px;background:#0a1726}.mission-symbol{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#142b40;color:#8eeeff;font-size:17px}.mission-details{min-width:0}.mission-details b{display:block;color:#e5f7ff;font-size:11px}.mission-details small,.mission-ship{display:block;color:#91a9c2;font-size:9px;margin-top:4px}.mission-row>strong{font:700 12px Orbitron;color:#b9f5ff}.mission-progress{height:5px;border-radius:8px;background:#1a3043;overflow:hidden;margin-top:7px}.mission-progress i{display:block;height:100%;background:linear-gradient(90deg,#2c92c5,#55e0ed)}
+
+/* Interactive technology tree */
+.tech-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.tech-summary>div{padding:14px;border:1px solid #24445d;border-radius:11px;background:linear-gradient(135deg,#102338,#0a1726)}
+.tech-summary small,.tech-summary b{display:block}.tech-summary small{font-size:8px;letter-spacing:1px;color:#7f9ab5}.tech-summary b{font:700 17px Orbitron;color:#c5f5ff;margin-top:7px}
+.tech-tree{display:grid;grid-template-columns:repeat(7,minmax(210px,1fr));gap:12px;overflow-x:auto;padding:14px 2px 18px;align-items:start}
+.tech-branch{min-width:0;border:1px solid #203b52;border-radius:13px;background:linear-gradient(180deg,#0d1d2e,#091421);padding:10px}
+.tech-branch-head{display:flex;justify-content:space-between;align-items:center;padding:7px 5px 12px;border-bottom:1px solid #274158;margin-bottom:10px;color:#9ceeff;font:700 10px Orbitron;letter-spacing:.8px}
+.tech-branch-head small{font:9px Inter;color:#718ba5;letter-spacing:0}
+.tech-branch-nodes{display:flex;flex-direction:column;gap:12px}
+.tech-node{border:1px solid #2a4057;border-radius:10px;padding:11px;background:#101e30;min-height:210px;box-shadow:0 8px 20px #0002}
+.tech-node.tech-unlocked{border-color:#287c91;background:linear-gradient(145deg,#102d40,#0c1a2a)}
+.tech-node.tech-active{border-color:#d0a34e;box-shadow:0 0 18px #d0a34e22}
+.tech-node.tech-maxed{border-color:#3a9d77;background:linear-gradient(145deg,#123b35,#0c1c25)}
+.tech-node.tech-locked{opacity:.74}
+.tech-node-top{display:flex;justify-content:space-between;align-items:center}
+.tech-symbol{font-size:17px;color:#83e8ff}.tech-status{font-size:7px;letter-spacing:.8px;color:#8da8c1;font-weight:800}
+.tech-unlocked .tech-status{color:#65dff4}.tech-active .tech-status{color:#f0c46d}.tech-maxed .tech-status{color:#78e0b0}
+.tech-node h3{font-size:11px;color:#e4f5ff;line-height:1.35;margin:9px 0 5px}
+.tech-node p{font-size:9px;line-height:1.45;color:#8ea5bd;min-height:39px;margin:0}
+.tech-level{margin-top:9px;font-size:8px;color:#8099b2;letter-spacing:1px}.tech-level b{font:700 12px Orbitron;color:#b9f4ff}
+.tech-req{margin-top:9px;padding-top:8px;border-top:1px solid #263c51;color:#9eb3c9;font-size:8px;line-height:1.45;min-height:43px}
+.tech-req small{display:block;color:#6e879f;font-size:7px;letter-spacing:.8px;margin-bottom:3px}
+.tech-cost{font-size:8px;color:#a8c6dc;margin:8px 0}
+.tech-node .action{width:100%;font-size:8px;padding:8px 5px;white-space:normal}
+.tech-node .action:disabled{opacity:.42}
+@media(max-width:900px){.tech-tree{grid-template-columns:repeat(7,220px)}}
+@media(max-width:560px){.tech-summary{grid-template-columns:1fr}.tech-tree{grid-template-columns:repeat(7,210px)}}
