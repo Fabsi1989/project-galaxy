@@ -196,3 +196,5 @@
 @media(max-width:600px){.theme-options{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-section{padding:14px}}
 
 :root[data-animations="off"] *,:root[data-animations="off"] *::before,:root[data-animations="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+.planet-name-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.planet-name-head h3{margin:0}@media(max-width:560px){.planet-name-head{align-items:flex-start;flex-direction:column}.planet-name-head .action{width:100%}}
