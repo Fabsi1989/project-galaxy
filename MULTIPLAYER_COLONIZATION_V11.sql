@@ -86,4 +86,71 @@ $$;
 revoke all on function public.complete_colony_mission(bigint) from public, anon;
 grant execute on function public.complete_colony_mission(bigint) to authenticated;
 
+-- New homeworlds also need valid explicit coordinates after dropping generated expressions.
+create or replace function public.get_or_create_my_planet()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_user uuid := auth.uid();
+  v_name text;
+  v_planet public.galaxy_planets%rowtype;
+  v_galaxy integer;
+  v_system integer;
+  v_position integer;
+  v_attempt integer := 0;
+begin
+  if v_user is null then raise exception 'Anmeldung erforderlich.'; end if;
+
+  select * into v_planet
+    from public.galaxy_planets
+   where owner_id=v_user and is_homeworld=true
+   limit 1;
+  if found then
+    return jsonb_build_object(
+      'id',v_planet.id,'owner_id',v_planet.owner_id,'commander_name',v_planet.commander_name,
+      'planet_name',v_planet.planet_name,'galaxy_no',v_planet.galaxy_no,
+      'system_no',v_planet.system_no,'position_no',v_planet.position_no,
+      'metal',v_planet.metal,'crystal',v_planet.crystal,'deuterium',v_planet.deuterium,
+      'buildings',v_planet.buildings,'ships',v_planet.ships,'research',v_planet.research,
+      'last_resource_update',v_planet.last_resource_update
+    );
+  end if;
+
+  select commander_name into v_name from public.commander_profiles where user_id=v_user;
+
+  loop
+    v_attempt := v_attempt + 1;
+    if v_attempt > 100 then raise exception 'Keine freien Startkoordinaten gefunden. Bitte erneut versuchen.'; end if;
+    v_galaxy := floor(random()*9)::integer + 1;
+    v_system := floor(random()*1000)::integer + 1;
+    v_position := floor(random()*15)::integer + 1;
+    exit when not exists (
+      select 1 from public.galaxy_planets
+       where galaxy_no=v_galaxy and system_no=v_system and position_no=v_position
+    );
+  end loop;
+
+  insert into public.galaxy_planets(
+    owner_id,commander_name,galaxy_no,system_no,position_no,is_homeworld
+  ) values (
+    v_user,coalesce(nullif(v_name,''),'Kommandant'),v_galaxy,v_system,v_position,true
+  ) returning * into v_planet;
+
+  return jsonb_build_object(
+    'id',v_planet.id,'owner_id',v_planet.owner_id,'commander_name',v_planet.commander_name,
+    'planet_name',v_planet.planet_name,'galaxy_no',v_planet.galaxy_no,
+    'system_no',v_planet.system_no,'position_no',v_planet.position_no,
+    'metal',v_planet.metal,'crystal',v_planet.crystal,'deuterium',v_planet.deuterium,
+    'buildings',v_planet.buildings,'ships',v_planet.ships,'research',v_planet.research,
+    'last_resource_update',v_planet.last_resource_update
+  );
+end;
+$;
+
+revoke all on function public.get_or_create_my_planet() from public, anon;
+grant execute on function public.get_or_create_my_planet() to authenticated;
+
 commit;
