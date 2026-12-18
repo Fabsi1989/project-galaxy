@@ -148,7 +148,7 @@ begin
     'last_resource_update',v_planet.last_resource_update
   );
 end;
-$;
+$$;
 
 revoke all on function public.get_or_create_my_planet() from public, anon;
 grant execute on function public.get_or_create_my_planet() to authenticated;
