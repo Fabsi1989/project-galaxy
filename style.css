@@ -273,3 +273,5 @@
 .planet-manager-item.planet-manager-active{border-color:var(--cyan);background:linear-gradient(135deg,#12344a,#0a1725);box-shadow:0 0 0 1px color-mix(in srgb,var(--cyan) 28%,transparent),0 0 18px #3ca7a422}
 .planet-manager-item.is-loading{opacity:.65;pointer-events:none}
 .planet-manager-item .planet-manager-info{display:block}
+
+.tech-effect{margin-top:9px;padding:8px;border:1px solid #28546a;border-radius:7px;background:#0b2635;color:#a8dbea;font-size:8px;line-height:1.45;min-height:42px}.tech-effect small{display:block;color:#62cfe8;font-size:7px;letter-spacing:.8px;margin-bottom:3px;font-weight:800}
