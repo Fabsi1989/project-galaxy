@@ -78,6 +78,7 @@ function pgSettingsClick(e){const th=e.target.closest("[data-pref-theme]");if(th
 
 const fresh = () => ({metal:500,crystal:350,deut:150, buildings:{metalMine:1,crystalMine:1,deutMine:1,solar:2,fusion:0,robot:0,shipyard:0,lab:0,metalStore:0,crystalStore:0,deutTank:0,defense:0}, ships:{},defenses:{},research:{},queues:{building:[],research:[],shipyard:[]}, last:Date.now(), missions:[], battleLog:[],battleReports:[]});
 let state = load();
+let adminGameBonus={is_admin:false,production_multiplier:1,storage_multiplier:1,energy_multiplier:1,timer_multiplier:1};
 function load(){
   try{
     const s=JSON.parse(localStorage.getItem("pg_save"));
@@ -118,10 +119,10 @@ function toast(msg){const t=$("toast");t.textContent=pgTranslateText(msg);t.clas
 function level(id){return state.buildings[id]||0}
 function ratesForBuilding(id,next=false){
  const lv={...state.buildings};if(next)lv[id]=(lv[id]||0)+1;
- const power=((lv.solar||0)*28+(lv.fusion||0)*180)*researchMultiplier("energyTech",.05);
+ const power=((lv.solar||0)*28+(lv.fusion||0)*180)*researchMultiplier("energyTech",.05)*(Number(adminGameBonus.energy_multiplier)||1);
  const need=(lv.metalMine||0)*10+(lv.crystalMine||0)*12+(lv.deutMine||0)*18+(lv.fusion||0)*8;
  const ratio=need?Math.min(1,power/need):1,mineBonus=researchMultiplier("terraforming",.02);
- return {metal:(lv.metalMine||0)*75*ratio*mineBonus,crystal:(lv.crystalMine||0)*45*ratio*mineBonus,deut:(lv.deutMine||0)*25*ratio*mineBonus,power,need,ratio};
+ const productionMultiplier=Number(adminGameBonus.production_multiplier)||1;return {metal:(lv.metalMine||0)*75*ratio*mineBonus*productionMultiplier,crystal:(lv.crystalMine||0)*45*ratio*mineBonus*productionMultiplier,deut:(lv.deutMine||0)*25*ratio*mineBonus*productionMultiplier,power,need,ratio};
 }
 function buildingMetrics(id){
  const now=ratesForBuilding(id,false),next=ratesForBuilding(id,true),capsNow=caps(),lv=level(id);
@@ -135,8 +136,8 @@ function buildingMetrics(id){
   const key={metalMine:"metal",crystalMine:"crystal",deutMine:"deut"}[id];
   return '<div class="building-metrics"><span>Aktuell: <b>'+fmt(now[key])+' '+unit[key]+'/h</b></span><span>Nächste Stufe: <b>'+fmt(next[key])+' '+unit[key]+'/h</b></span>'+energyInfo+'</div>';
  }
- if(id==="solar")return '<div class="building-metrics"><span>Energieproduktion aktuell: <b>'+fmt(lv*28)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt((lv+1)*28)+'</b></span><span>Energieverbrauch: <b>0</b></span><small>Energieeinheiten.</small></div>';
- if(id==="fusion")return '<div class="building-metrics"><span>Energieproduktion aktuell: <b>'+fmt(lv*180)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt((lv+1)*180)+'</b></span>'+energyInfo+'<small>Der Fusionsreaktor produziert Energie und benötigt dafür selbst Energie.</small></div>';
+ if(id==="solar"){const energyMultiplier=Number(adminGameBonus.energy_multiplier)||1;return '<div class="building-metrics"><span>Energieproduktion aktuell: <b>'+fmt(lv*28*energyMultiplier)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt((lv+1)*28*energyMultiplier)+'</b></span><span>Energieverbrauch: <b>0</b></span><small>Energieeinheiten.</small></div>';}
+ if(id==="fusion"){const energyMultiplier=Number(adminGameBonus.energy_multiplier)||1;return '<div class="building-metrics"><span>Energieproduktion aktuell: <b>'+fmt(lv*180*energyMultiplier)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt((lv+1)*180*energyMultiplier)+'</b></span>'+energyInfo+'<small>Der Fusionsreaktor produziert Energie und benötigt dafür selbst Energie.</small></div>';}
  if(id==="metalStore"||id==="crystalStore"||id==="deutTank"){
   const key={metalStore:"metal",crystalStore:"crystal",deutTank:"deut"}[id];
   return '<div class="building-metrics"><span>Kapazität aktuell: <b>'+fmt(capsNow[key])+'</b></span><span>Nächste Stufe: <b>'+fmt(capNext[key])+'</b></span><span>Energieverbrauch: <b>0</b></span></div>';
@@ -145,8 +146,8 @@ function buildingMetrics(id){
  return '<div class="building-metrics"><span>Aktuelle Stufe: <b>'+lv+'</b></span><span>Nächste Stufe: <b>'+(lv+1)+'</b></span><span>Energieverbrauch: <b>0</b></span><small>'+(effects[id]||"Keine direkte Rohstoffproduktion pro Stunde.")+'</small></div>';
 }
 function researchMultiplier(id,perLevel){return 1+(Number(state.research?.[id])||0)*perLevel}
-function rates(){const power=(level("solar")*28+level("fusion")*180)*researchMultiplier("energyTech",.05);const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;const mineBonus=researchMultiplier("terraforming",.02);return {metal:level("metalMine")*75*ratio*mineBonus,crystal:level("crystalMine")*45*ratio*mineBonus,deut:level("deutMine")*25*ratio*mineBonus,power,need,ratio}}
-function caps(){return {metal:5000+level("metalStore")*5000,crystal:5000+level("crystalStore")*5000,deut:5000+level("deutTank")*5000}}
+function rates(){const power=(level("solar")*28+level("fusion")*180)*researchMultiplier("energyTech",.05)*(Number(adminGameBonus.energy_multiplier)||1);const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;const mineBonus=researchMultiplier("terraforming",.02);const productionMultiplier=Number(adminGameBonus.production_multiplier)||1;return {metal:level("metalMine")*75*ratio*mineBonus*productionMultiplier,crystal:level("crystalMine")*45*ratio*mineBonus*productionMultiplier,deut:level("deutMine")*25*ratio*mineBonus*productionMultiplier,power,need,ratio}}
+function caps(){const multiplier=Number(adminGameBonus.storage_multiplier)||1;return {metal:(5000+level("metalStore")*5000)*multiplier,crystal:(5000+level("crystalStore")*5000)*multiplier,deut:(5000+level("deutTank")*5000)*multiplier}}
 function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.last)/3600000));const r=rates(),c=caps();["metal","crystal","deut"].forEach(k=>state[k]=Math.min(c[k],state[k]+r[k]*hours));state.last=now;const buildingsBefore=JSON.stringify(state.buildings),shipsBefore=JSON.stringify(state.ships),researchBefore=JSON.stringify(state.research),queuesBefore=JSON.stringify(state.queues);const queueChanged=processQueues(now);if(queueChanged&&JSON.stringify(state.buildings)!==buildingsBefore&&window.PG_AUTH?.syncServerBuildings){window.PG_AUTH.syncServerBuildings().catch(e=>toast("Server-Gebäude konnten nicht synchronisiert werden: "+(e.message||"Fehler")));}if(queueChanged&&JSON.stringify(state.ships)!==shipsBefore&&window.PG_AUTH?.syncServerFleet){window.PG_AUTH.syncServerFleet().catch(e=>toast("Server-Flotte konnte nicht synchronisiert werden: "+(e.message||"Fehler")));}if(queueChanged){if(JSON.stringify(state.research)!==researchBefore)window.PG_AUTH?.syncCommanderResearch?.().catch(e=>toast("Imperiums-Forschung konnte nicht synchronisiert werden: "+(e.message||"Fehler")));if(JSON.stringify(state.queues)!==queuesBefore){window.PG_AUTH?.syncServerPlanetState?.().catch(e=>toast("Planetenwarteschlange konnte nicht synchronisiert werden: "+(e.message||"Fehler")));window.PG_AUTH?.syncCommanderResearch?.().catch(e=>toast("Forschungswarteschlange konnte nicht synchronisiert werden: "+(e.message||"Fehler")));}}const missionsChanged=processMissions(now);if(window.PG_AUTH?.advanceTransportMissions&&serverPlanet&&now-lastTransportPoll>10000){lastTransportPoll=now;window.PG_AUTH.advanceTransportMissions().then(list=>{const previous=new Map(transportMissions.map(m=>[String(m.id),m.status]));list.forEach(m=>{const before=previous.get(String(m.id));if(before==="in_transit"&&m.status==="returning")toast("Transport angekommen: "+fmt(m.delivered_metal||0)+" Metall · "+fmt(m.delivered_crystal||0)+" Kristall · "+fmt(m.delivered_deuterium||0)+" Deuterium auf "+(m.target_planet_name||"dem Zielplaneten")+" gutgeschrieben.");if(before==="returning"&&m.status==="completed")toast("Transporter sind zur Basis "+(m.source_planet_name||"zurückgekehrt")+" zurückgekehrt.");});transportMissions=list;const activeId=document.activeElement?.id;if(currentTab==="fleet"&&!["transportTarget","transportCount","transportMetal","transportCrystal","transportDeuterium"].includes(activeId))renderFleet();}).catch(e=>console.warn("Transport-Update:",e.message||e));}renderResources();if(queueChanged&&["overview","buildings","research","shipyard","fleet"].includes(currentTab))render();else updateQueuePanelTimer();updateMissionPanels();}
 let currentTab="overview";
 let serverPlanet=null;
@@ -170,10 +171,25 @@ function defenseCost(d){return {metal:d[4],crystal:d[5],deut:d[6]}}
 function defenseBuildSeconds(d){const speed=level("robot")*.04+(state.research.roboticsTech||0)*.02+(state.research.naniteTech||0)*.06;return durationFor(defenseCost(d),35,1/Math.max(1,1+speed));}
 function btn(label,action,disabled=false,extra=""){return `<button class="action ${extra}" data-action="${action}" ${disabled?"disabled":""}>${label}</button>`}
 function head(kicker,title,sub,tag="COMMAND CENTER"){return `<div class="page-head"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div><span class="tag">${tag}</span></div>`}
-function durationFor(cost,base,discount=1){return Math.max(10,Math.round((base+Object.values(cost).reduce((a,b)=>a+b,0)*0.09)*discount));}
+function applyAdminTimerToQueues(){
+ const multiplier=Number(adminGameBonus.timer_multiplier)||1;
+ if(multiplier>=1)return;
+ const now=Date.now();
+ for(const kind of ["building","research","shipyard"]){
+  for(const job of state.queues?.[kind]||[]){
+   if(job.adminTimerApplied)continue;
+   const oldDuration=Number(job.duration)||0;
+   if(oldDuration>0)job.duration=Math.max(3000,Math.round(oldDuration*multiplier));
+   if(Number(job.finishAt)>now)job.finishAt=now+Math.max(3000,Math.round((Number(job.finishAt)-now)*multiplier));
+   job.adminTimerApplied=true;
+  }
+ }
+ saveSilent();
+}
+function durationFor(cost,base,discount=1){const adminTimer=Number(adminGameBonus.timer_multiplier)||1;const raw=(base+Object.values(cost).reduce((a,b)=>a+b,0)*0.09)*discount*adminTimer;return Math.max(adminTimer<1?3:10,Math.round(raw));}
 function queueTime(ms){const sec=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
 function processQueues(now=Date.now()){let changed=false;state.queues=state.queues||{building:[],research:[],shipyard:[]};const activePlanetId=Number(serverPlanet?.id)||null;for(const kind of ["building","research","shipyard"]){const q=state.queues[kind]||[];while(q.length&&q[0].finishAt&&q[0].finishAt<=now){const job=q[0];if(kind!=="research"&&job.planetId&&activePlanetId&&Number(job.planetId)!==activePlanetId)break;const completed=q.shift(),completedAt=completed.finishAt;changed=true;if(kind==="building")state.buildings[completed.id]=(state.buildings[completed.id]||0)+1;else if(kind==="research")state.research[completed.id]=(state.research[completed.id]||0)+1;else if(completed.category==="defense"){state.defenses=state.defenses||{};state.defenses[completed.id]=(state.defenses[completed.id]||0)+1;}else state.ships[completed.id]=(state.ships[completed.id]||0)+1;state.battleLog.push(completed.label+" abgeschlossen.");if(q.length&&!q[0].finishAt)q[0].finishAt=completedAt+q[0].duration;}}return changed}
-function enqueue(kind,job){state.queues=state.queues||{building:[],research:[],shipyard:[]};const q=state.queues[kind]||(state.queues[kind]=[]);const limit=kind==="building"?5:1;if(q.length>=limit)return toast(kind==="building"?"Gebäudewarteschlange ist voll (max. 5).":"Warteschlange ist belegt.");if(kind!=="research"&&serverPlanet?.id)job.planetId=Number(serverPlanet.id);if(q.length)job.finishAt=null;q.push(job);saveSilent();if(kind==="research"){window.PG_AUTH?.syncCommanderResearch?.().catch(e=>toast("Forschung konnte nicht synchronisiert werden: "+(e.message||"Fehler")));window.PG_AUTH?.syncServerPlanetState?.().catch(e=>toast("Ressourcen konnten nicht synchronisiert werden: "+(e.message||"Fehler")));}else window.PG_AUTH?.syncServerPlanetState?.().catch(e=>toast("Planetenwarteschlange konnte nicht synchronisiert werden: "+(e.message||"Fehler")));toast(job.label+" in die Warteschlange aufgenommen.");render();}
+function enqueue(kind,job){state.queues=state.queues||{building:[],research:[],shipyard:[]};const q=state.queues[kind]||(state.queues[kind]=[]);const limit=kind==="building"?5:1;if(q.length>=limit)return toast(kind==="building"?"Gebäudewarteschlange ist voll (max. 5).":"Warteschlange ist belegt.");if(kind!=="research"&&serverPlanet?.id)job.planetId=Number(serverPlanet.id);if((Number(adminGameBonus.timer_multiplier)||1)<1)job.adminTimerApplied=true;if(q.length)job.finishAt=null;q.push(job);saveSilent();if(kind==="research"){window.PG_AUTH?.syncCommanderResearch?.().catch(e=>toast("Forschung konnte nicht synchronisiert werden: "+(e.message||"Fehler")));window.PG_AUTH?.syncServerPlanetState?.().catch(e=>toast("Ressourcen konnten nicht synchronisiert werden: "+(e.message||"Fehler")));}else window.PG_AUTH?.syncServerPlanetState?.().catch(e=>toast("Planetenwarteschlange konnte nicht synchronisiert werden: "+(e.message||"Fehler")));toast(job.label+" in die Warteschlange aufgenommen.");render();}
 function queuePanel(kind,title){const q=state.queues?.[kind]||[];if(!q.length)return '<div class="queue-panel"><h3>'+title+'</h3><div class="queue-empty">Keine laufenden Aufträge.</div></div>';const items=q.map((j,i)=>{const active=i===0&&!!j.finishAt,left=active?j.finishAt-Date.now():j.duration,pct=active?Math.max(0,Math.min(100,100-left/j.duration*100)):0;return '<div class="queue-job '+(active?"queue-active":"queue-waiting")+'"><div><b>'+(i+1)+'. '+escapeHtml(j.label)+'</b><span>'+(active?"Wird gebaut":"Wartet auf vorherigen Auftrag")+'</span></div><strong>'+(active?queueTime(left):"In Warteschlange")+'</strong><div class="queue-progress"><i style="width:'+pct+'%"></i></div></div>'}).join("");return '<div class="queue-panel"><h3>'+title+' <span>'+q.length+' / '+(kind==="building"?5:1)+'</span></h3>'+items+'</div>'}
 function updateQueuePanelTimer(){const map={buildings:["building","BAUWARTESCHLANGE"],research:["research","FORSCHUNGSWARTESCHLANGE"],shipyard:["shipyard","WERFT-WARTESCHLANGE"]};const cfg=map[currentTab];if(!cfg)return;const existing=$("main").querySelector(".queue-panel");if(!existing)return;const holder=document.createElement("div");holder.innerHTML=queuePanel(cfg[0],cfg[1]);const fresh=holder.firstElementChild;if(fresh)existing.innerHTML=fresh.innerHTML;}
 
@@ -518,7 +534,9 @@ window.PG_GAME = {
   render: () => { try { render(); } catch(error) { console.error("STARFORGE render failed:",error); const main=$("main"); if(main) main.innerHTML='<div class="notice" style="margin:24px">Die Spieloberfläche konnte nicht geladen werden: '+escapeHtml(error?.message||String(error))+'</div>'; } },
   setServerPlanet: (planet) => {
     serverPlanet=planet&&typeof planet==="object"?planet:null;
+    if(!serverPlanet)adminGameBonus={is_admin:false,production_multiplier:1,storage_multiplier:1,energy_multiplier:1,timer_multiplier:1};
     if(serverPlanet){
+      if(serverPlanet.admin_bonus&&typeof serverPlanet.admin_bonus==="object"){const b=serverPlanet.admin_bonus;adminGameBonus={is_admin:b.is_admin===true,production_multiplier:Number(b.production_multiplier)||1,storage_multiplier:Number(b.storage_multiplier)||1,energy_multiplier:Number(b.energy_multiplier)||1,timer_multiplier:Number(b.timer_multiplier)||1};}
       for(const key of ["metal","crystal"]) if(Number.isFinite(Number(serverPlanet[key]))) state[key]=Number(serverPlanet[key]);
       if(Number.isFinite(Number(serverPlanet.deuterium))) state.deut=Number(serverPlanet.deuterium);
       if(serverPlanet.buildings&&typeof serverPlanet.buildings==="object") state.buildings={...fresh().buildings,...serverPlanet.buildings};
