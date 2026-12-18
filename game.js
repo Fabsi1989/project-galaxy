@@ -56,7 +56,7 @@ const RESEARCH = [
  ["plasmaTech","Plasmatechnik","Hochenergetische Waffen für Kreuzer und planetare Geschütze.",5000,3000,1000,{lab:8,tech:{laserTech:5,energyTech:8}}, "Waffen"],
  ["espionageTech","Spionagetechnik","Ermöglicht Aufklärung gegnerischer Planeten und Flotten.",1000,800,400,{lab:3,tech:{computerTech:3}}, "Computer"],
  ["intergalacticNetwork","Intergalaktisches Forschungsnetzwerk","Verbindet Forschungslabore deiner Kolonien.",12000,8000,4000,{lab:10,tech:{computerTech:5,astrophysics:3}}, "Computer"],
- ["gravitonTech","Gravitontechnik","Erforscht Gravitonen für extrem fortgeschrittene Systeme.",0,0,0,{lab:12,tech:{energyTech:12}}, "Energie"],
+ ["gravitonTech","Gravitontechnik","Erforscht Gravitonen für extrem fortgeschrittene Systeme.",50000,30000,10000,{lab:12,tech:{energyTech:12}}, "Energie"],
  ["roboticsTech","Robotiktechnik","Optimiert automatisierte Produktions- und Bauprozesse.",1200,800,300,{lab:2,tech:{computerTech:2}}, "Industrie"],
  ["naniteTech","Nanitenfabrik","Schaltet Nanitenfertigung zur massiven Beschleunigung frei.",10000,6000,2000,{lab:10,tech:{roboticsTech:10,computerTech:10}}, "Industrie"],
  ["terraforming","Terraforming","Bereitet zusätzliche Planetenflächen für Kolonien vor.",7000,5000,2000,{lab:8,tech:{energyTech:12,astrophysics:5}}, "Expansion"],
