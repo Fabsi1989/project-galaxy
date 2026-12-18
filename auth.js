@@ -171,9 +171,16 @@
         if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(planet);
         const economy=await collectServerResources();
         showOfflineProduction(planet,economy);
-        await syncServerBuildings();
+        // Local building data may be unavailable briefly (for example during a
+        // stale cached game.js load). Do not let that block the server planet.
+        const localGameState=window.PG_GAME?.getState?.();
+        if(localGameState?.buildings && typeof localGameState.buildings==="object"){
+          await syncServerBuildings();
+        } else {
+          console.warn("STARFORGE: Lokale Gebäudedaten noch nicht verfügbar; Server-Planet wird trotzdem geladen.");
+        }
         await getMyPlanets();
-        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Gebäude und Ressourcen sind mit dem Server synchronisiert.");
+        msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Ressourcen und Planetenübersicht wurden geladen.");
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
       }
