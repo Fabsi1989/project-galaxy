@@ -419,7 +419,7 @@ async function renderAdmin(){
   if(!window.PG_AUTH?.getAdminOverview)throw new Error("Admin-Schnittstelle ist nicht verfügbar. Bitte Seite neu laden.");
   const data=await window.PG_AUTH.getAdminOverview();
   const players=Array.isArray(data.players)?data.players:[];
-  const stat=(label,value,detail)=>'<div class="card admin-stat"><small>'+label+'</small><b>'+fmt(Number(value)||0)+'</b><span>'+detail+'</span></div>';
+  const stat=(label,value,detail)=>'<div class="card admin-stat span-4"><small>'+label+'</small><b>'+fmt(Number(value)||0)+'</b><span>'+detail+'</span></div>';
   const rows=players.map(p=>'<tr><td><b>'+escapeHtml(p.commander_name||"Unbenannt")+'</b><small>'+String(p.user_id||"").slice(0,8)+'…</small></td><td>'+new Date(p.created_at).toLocaleDateString("de-DE")+'</td><td>'+((p.last_save_at)?new Date(p.last_save_at).toLocaleString("de-DE"):"Noch kein Cloud-Spielstand")+'</td><td>'+fmt(p.planet_count||0)+'</td></tr>').join("");
   $("main").innerHTML=head("STARFORGE ADMINISTRATION","Admin-Dashboard","Serverübersicht · Aktualisiert "+new Date(data.generated_at||Date.now()).toLocaleString("de-DE"),"ADMIN CENTER")+
   '<div class="grid">'+stat("REGISTRIERTE SPIELER",data.total_players,"Alle registrierten Konten")+stat("NEUE SPIELER · 7 TAGE",data.new_players_7d,"Neue Registrierungen")+stat("AKTIV · 24 STUNDEN",data.active_players_24h,"Cloud-Spielstände aktualisiert")+
