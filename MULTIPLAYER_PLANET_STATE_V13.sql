@@ -65,7 +65,10 @@ begin
 end;
 $$;
 
-create or replace function public.sync_planet_state(p_planet_id bigint,p_planet_state jsonb)
+create or replace function public.sync_planet_state(
+  p_planet_id bigint,p_planet_state jsonb,
+  p_metal numeric,p_crystal numeric,p_deuterium numeric
+)
 returns jsonb
 language plpgsql
 security definer
@@ -77,11 +80,14 @@ begin
   if p_planet_state is null or jsonb_typeof(p_planet_state)<>'object'
      or jsonb_typeof(coalesce(p_planet_state->'defenses','{}'::jsonb))<>'object'
      or jsonb_typeof(coalesce(p_planet_state->'building_queue','[]'::jsonb))<>'array'
-     or jsonb_typeof(coalesce(p_planet_state->'shipyard_queue','[]'::jsonb))<>'array' then
-    raise exception 'Ungültiger Planetenstatus.';
+     or jsonb_typeof(coalesce(p_planet_state->'shipyard_queue','[]'::jsonb))<>'array'
+     or p_metal is null or p_crystal is null or p_deuterium is null
+     or p_metal<0 or p_crystal<0 or p_deuterium<0 then
+    raise exception 'Ungültiger Planetenstatus oder Ressourcenbestand.';
   end if;
   update public.galaxy_planets
-     set planet_state=jsonb_build_object(
+     set metal=p_metal,crystal=p_crystal,deuterium=p_deuterium,
+         planet_state=jsonb_build_object(
        'defenses',coalesce(p_planet_state->'defenses','{}'::jsonb),
        'building_queue',coalesce(p_planet_state->'building_queue','[]'::jsonb),
        'shipyard_queue',coalesce(p_planet_state->'shipyard_queue','[]'::jsonb)
@@ -179,12 +185,12 @@ $$;
 
 revoke all on function public.get_commander_research() from public,anon;
 revoke all on function public.sync_commander_research(jsonb,jsonb) from public,anon;
-revoke all on function public.sync_planet_state(bigint,jsonb) from public,anon;
+revoke all on function public.sync_planet_state(bigint,jsonb,numeric,numeric,numeric) from public,anon;
 revoke all on function public.get_my_planets() from public,anon;
 revoke all on function public.collect_planet_resources(bigint) from public,anon;
 grant execute on function public.get_commander_research() to authenticated;
 grant execute on function public.sync_commander_research(jsonb,jsonb) to authenticated;
-grant execute on function public.sync_planet_state(bigint,jsonb) to authenticated;
+grant execute on function public.sync_planet_state(bigint,jsonb,numeric,numeric,numeric) to authenticated;
 grant execute on function public.get_my_planets() to authenticated;
 grant execute on function public.collect_planet_resources(bigint) to authenticated;
 
