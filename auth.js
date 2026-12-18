@@ -156,10 +156,43 @@
     return planets;
   }
 
+  async function syncServerPlanetState(){
+    if(!user||!selectedPlanetId)return null;
+    const planetState=window.PG_GAME?.getPlanetState?.();
+    if(!planetState)throw new Error("Planetenzustand ist nicht verfügbar.");
+    const {data,error}=await client.rpc("sync_planet_state",{p_planet_id:selectedPlanetId,p_planet_state:planetState});
+    if(error)throw error;
+    return data;
+  }
+
+  async function getCommanderResearch(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const {data,error}=await client.rpc("get_commander_research");
+    if(error)throw error;
+    const result=typeof data==="string"?JSON.parse(data):data;
+    window.PG_GAME?.setCommanderResearch?.(result||{});
+    return result;
+  }
+
+  async function syncCommanderResearch(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const global=window.PG_GAME?.getCommanderResearch?.();
+    if(!global)throw new Error("Imperiums-Forschung ist nicht verfügbar.");
+    const {data,error}=await client.rpc("sync_commander_research",{
+      p_research:global.research||{},p_research_queue:global.research_queue||[]
+    });
+    if(error)throw error;
+    return data;
+  }
+
   async function selectPlanet(planetId){
     if(!user)throw new Error("Bitte zuerst anmelden.");
     const id=Number(planetId);
     if(!Number.isSafeInteger(id)||id<=0)throw new Error("Ungültige Planeten-ID.");
+    if(selectedPlanetId&&selectedPlanetId!==id){
+      await syncServerPlanetState();
+      await syncCommanderResearch();
+    }
     const owned=(await getMyPlanets()).find(p=>Number(p.id)===id);
     if(!owned)throw new Error("Dieser Planet gehört nicht zu deinem Imperium.");
     const {data,error}=await client.rpc("collect_planet_resources",{p_planet_id:id});
@@ -169,6 +202,7 @@
     localStorage.setItem("pg_active_planet_id",String(id));
     window.PG_SERVER_PLANET=data;
     window.PG_GAME?.setServerPlanet?.(data);
+    await getCommanderResearch();
     return data;
   }
 
@@ -240,6 +274,7 @@
         const active=planets.find(p=>Number(p.id)===rememberedId)||planets.find(p=>p.is_homeworld)||planets[0];
         if(active && Number(active.id)!==Number(planet.id)) await selectPlanet(active.id);
         else selectedPlanetId=Number(active?.id)||Number(planet.id);
+        await getCommanderResearch();
         window.PG_GAME?.setColonyMissions?.(await getColonyMissions());
         msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Ressourcen und Planetenübersicht wurden geladen.");
       }catch(e){
@@ -334,6 +369,9 @@
     completeColonyMission: completeColonyMission,
     syncServerFleet: syncServerFleet,
     syncServerBuildings: syncServerBuildings,
+    syncServerPlanetState: syncServerPlanetState,
+    getCommanderResearch: getCommanderResearch,
+    syncCommanderResearch: syncCommanderResearch,
     renamePlanet: async (name) => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       if(!user) throw new Error("Bitte melde dich mit deinem Spielerkonto an.");
