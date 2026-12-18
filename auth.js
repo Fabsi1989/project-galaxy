@@ -8,7 +8,7 @@
   };
   const configured = window.PG_SUPABASE_URL && window.PG_SUPABASE_ANON_KEY &&
     !window.PG_SUPABASE_URL.startsWith("YOUR_") && !window.PG_SUPABASE_ANON_KEY.startsWith("YOUR_");
-  let client = null, user = null, syncEnabled = false, profileLoadedFor = null;
+  let client = null, user = null, syncEnabled = false, profileLoadedFor = null, selectedPlanetId = null;
   const CLOUD_SYNC_KEY="pg_cloud_sync_user_v1";
   let initPromise = null;
 
@@ -95,7 +95,9 @@
     if(!user||collectingServerResources)return null;
     collectingServerResources=true;
     try{
-      const {data,error}=await client.rpc("collect_my_planet_resources");
+      const {data,error}=selectedPlanetId
+        ? await client.rpc("collect_planet_resources",{p_planet_id:selectedPlanetId})
+        : await client.rpc("collect_my_planet_resources");
       if(error)throw error;
       if(!data||typeof data!=="object")throw new Error("Der Server hat keine gültigen Ressourcendaten zurückgegeben.");
       window.PG_SERVER_PLANET=data;
@@ -135,7 +137,9 @@
     if(!user)throw new Error("Bitte zuerst anmelden.");
     const buildings=window.PG_GAME?.getState?.()?.buildings;
     if(!buildings||typeof buildings!=="object")throw new Error("Lokale Gebäudedaten sind nicht verfügbar.");
-    const {data,error}=await client.rpc("sync_my_planet_buildings",{p_buildings:buildings});
+    const {data,error}=selectedPlanetId
+      ? await client.rpc("sync_planet_buildings",{p_planet_id:selectedPlanetId,p_buildings:buildings})
+      : await client.rpc("sync_my_planet_buildings",{p_buildings:buildings});
     if(error)throw error;
     if(!data||typeof data!=="object")throw new Error("Der Server hat keine gültigen Gebäudedaten zurückgegeben.");
     window.PG_SERVER_PLANET=data;
@@ -152,11 +156,29 @@
     return planets;
   }
 
+  async function selectPlanet(planetId){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const id=Number(planetId);
+    if(!Number.isSafeInteger(id)||id<=0)throw new Error("Ungültige Planeten-ID.");
+    const owned=(await getMyPlanets()).find(p=>Number(p.id)===id);
+    if(!owned)throw new Error("Dieser Planet gehört nicht zu deinem Imperium.");
+    const {data,error}=await client.rpc("collect_planet_resources",{p_planet_id:id});
+    if(error)throw error;
+    if(!data||typeof data!=="object")throw new Error("Der Planet konnte nicht geladen werden.");
+    selectedPlanetId=id;
+    localStorage.setItem("pg_active_planet_id",String(id));
+    window.PG_SERVER_PLANET=data;
+    window.PG_GAME?.setServerPlanet?.(data);
+    return data;
+  }
+
   async function syncServerFleet(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
     const ships=window.PG_GAME?.getState?.()?.ships;
     if(!ships||typeof ships!=="object")throw new Error("Lokale Flottendaten sind nicht verfügbar.");
-    const {data,error}=await client.rpc("sync_my_planet_fleet",{p_ships:ships});
+    const {data,error}=selectedPlanetId
+      ? await client.rpc("sync_planet_fleet",{p_planet_id:selectedPlanetId,p_ships:ships})
+      : await client.rpc("sync_my_planet_fleet",{p_ships:ships});
     if(error)throw error;
     return data;
   }
@@ -213,7 +235,11 @@
         } else {
           console.warn("STARFORGE: Lokale Gebäudedaten noch nicht verfügbar; Server-Planet wird trotzdem geladen.");
         }
-        await getMyPlanets();
+        const planets=await getMyPlanets();
+        const rememberedId=Number(localStorage.getItem("pg_active_planet_id"));
+        const active=planets.find(p=>Number(p.id)===rememberedId)||planets.find(p=>p.is_homeworld)||planets[0];
+        if(active && Number(active.id)!==Number(planet.id)) await selectPlanet(active.id);
+        else selectedPlanetId=Number(active?.id)||Number(planet.id);
         window.PG_GAME?.setColonyMissions?.(await getColonyMissions());
         msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Ressourcen und Planetenübersicht wurden geladen.");
       }catch(e){
@@ -224,6 +250,7 @@
       // Re-render after the entry overlay is dismissed and all server data has arrived.
       window.PG_GAME?.render?.();
     } else {
+      selectedPlanetId=null;
       window.PG_SERVER_PLANET=null;
       if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(null);
       msg("Gastmodus: Dein Spielstand bleibt auf diesem Gerät.");
@@ -301,6 +328,7 @@
   window.PG_AUTH = {
     collectServerResources: collectServerResources,
     getMyPlanets: getMyPlanets,
+    selectPlanet: selectPlanet,
     getColonyMissions: getColonyMissions,
     launchColonyMission: launchColonyMission,
     completeColonyMission: completeColonyMission,
