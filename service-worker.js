@@ -1,4 +1,4 @@
-const CACHE_NAME = "starforge-v93";
+const CACHE_NAME = "starforge-v94";
 const APP_FILES = [
   "./", "./index.html", "./style.css", "./game.js",
   "./manifest.webmanifest", "./icons/starforge-mark.svg", "./icons/starforge-icon-192.png", "./icons/icon-192.png", "./icons/icon-512.png", "./config.js", "./auth.js"
@@ -10,7 +10,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k.startsWith("project-galaxy-")&&k!==CACHE_NAME).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(k=>(k.startsWith("project-galaxy-")||k.startsWith("starforge-"))&&k!==CACHE_NAME).map(k=>caches.delete(k)));
     await self.clients.claim();
   })());
 });
