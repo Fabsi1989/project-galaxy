@@ -473,6 +473,13 @@
     }
   };
 
+  // Keep the live-player indicator current. A player is online while a heartbeat arrived within 2 minutes.
+  setInterval(async()=>{
+    if(!client||!user||document.visibilityState==="hidden")return;
+    try{await sendPresenceHeartbeat();}
+    catch(e){console.warn("STARFORGE presence heartbeat:",e.message||e);}
+  },30000);
+
   // Collect server resources once per minute while the commander is signed in.
   setInterval(async()=>{
     if(!client||!user)return;
