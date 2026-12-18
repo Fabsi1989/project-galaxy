@@ -1,0 +1,89 @@
+-- STARFORGE · Coordinate support for player colonies V11
+-- Preserve existing coordinates, but allow colonies to be created at chosen coordinates.
+-- Run after MULTIPLAYER_COLONIZATION_V10.sql.
+
+begin;
+
+alter table public.galaxy_planets
+  alter column system_no drop expression,
+  alter column position_no drop expression;
+
+alter table public.galaxy_planets
+  alter column system_no set not null,
+  alter column position_no set not null;
+
+create or replace function public.complete_colony_mission(p_mission_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_mission public.galaxy_colony_missions%rowtype;
+  v_planet public.galaxy_planets%rowtype;
+  v_name text;
+  v_count integer;
+begin
+  if v_user is null then raise exception 'Anmeldung erforderlich.'; end if;
+
+  select * into v_mission
+    from public.galaxy_colony_missions
+   where id=p_mission_id and owner_id=v_user
+   for update;
+  if not found then raise exception 'Koloniemission nicht gefunden.'; end if;
+
+  if v_mission.status='completed' then
+    select * into v_planet from public.galaxy_planets
+     where owner_id=v_user and galaxy_no=v_mission.galaxy_no
+       and system_no=v_mission.system_no and position_no=v_mission.position_no;
+    if found then
+      return jsonb_build_object('success',true,'planet',jsonb_build_object(
+        'id',v_planet.id,'planet_name',v_planet.planet_name,'galaxy_no',v_planet.galaxy_no,
+        'system_no',v_planet.system_no,'position_no',v_planet.position_no));
+    end if;
+    raise exception 'Kolonie wurde bereits abgeschlossen, aber nicht gefunden.';
+  end if;
+
+  if v_mission.status <> 'in_transit' then raise exception 'Diese Mission ist nicht mehr aktiv.'; end if;
+  if now() < v_mission.arrives_at then raise exception 'Dein Kolonieschiff ist noch unterwegs.'; end if;
+
+  select count(*) into v_count from public.galaxy_planets where owner_id=v_user;
+  if v_count >= 9 then raise exception 'Du hast bereits die maximale Anzahl von 9 Planeten.'; end if;
+
+  if exists (
+    select 1 from public.galaxy_planets
+     where galaxy_no=v_mission.galaxy_no and system_no=v_mission.system_no
+       and position_no=v_mission.position_no
+  ) then raise exception 'Diese Position ist inzwischen besetzt.'; end if;
+
+  select commander_name into v_name
+    from public.galaxy_planets
+   where owner_id=v_user and is_homeworld=true;
+
+  insert into public.galaxy_planets(
+    owner_id,commander_name,planet_name,galaxy_no,system_no,position_no,
+    metal,crystal,deuterium,buildings,ships,research,is_homeworld,last_resource_update
+  ) values (
+    v_user,coalesce(nullif(v_name,''),'Kommandant'),'Neue Kolonie',
+    v_mission.galaxy_no,v_mission.system_no,v_mission.position_no,
+    500,350,150,
+    '{"metalMine":1,"crystalMine":1,"deutMine":1,"solar":2,"fusion":0,"robot":0,"shipyard":0,"lab":0,"metalStore":0,"crystalStore":0,"deutTank":0,"defense":0}'::jsonb,
+    '{}'::jsonb,'{}'::jsonb,false,now()
+  ) returning * into v_planet;
+
+  update public.galaxy_colony_missions set status='completed' where id=v_mission.id;
+
+  return jsonb_build_object('success',true,'planet',jsonb_build_object(
+    'id',v_planet.id,'planet_name',v_planet.planet_name,
+    'galaxy_no',v_planet.galaxy_no,'system_no',v_planet.system_no,
+    'position_no',v_planet.position_no,'metal',v_planet.metal,
+    'crystal',v_planet.crystal,'deuterium',v_planet.deuterium
+  ));
+end;
+$$;
+
+revoke all on function public.complete_colony_mission(bigint) from public, anon;
+grant execute on function public.complete_colony_mission(bigint) to authenticated;
+
+commit;
