@@ -444,6 +444,16 @@
       if(error) throw error;
       return typeof data==="string"?JSON.parse(data):data;
     },
+    getAdminPlayerDetail: async (playerId) => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      if(!user) throw new Error("Bitte zuerst mit deinem Admin-Konto anmelden.");
+      const allowed=await refreshAdminAccess();
+      if(!allowed) throw new Error("Dieses Konto besitzt keine Administratorrechte.");
+      if(!playerId) throw new Error("Spieler-ID fehlt.");
+      const {data,error}=await client.rpc("get_starforge_admin_player_detail",{p_player_id:playerId});
+      if(error) throw error;
+      return typeof data==="string"?JSON.parse(data):data;
+    },
     collectServerResources: collectServerResources,
     getMyPlanets: getMyPlanets,
     selectPlanet: selectPlanet,

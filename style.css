@@ -354,3 +354,16 @@
 .admin-notice-empty{padding:18px 10px;color:var(--muted);font-size:10px}
 .admin-notifications button:disabled{opacity:.45;cursor:default}
 @media(max-width:600px){.admin-notifications{padding:16px}.admin-notice-row{gap:8px}.admin-notice-state{font-size:7px}}
+
+/* STARFORGE Admin player detail */
+.admin-player-clickable{cursor:pointer;transition:background .15s ease}
+.admin-player-clickable:hover,.admin-player-clickable:focus{background:rgba(78,202,240,.09);outline:1px solid rgba(78,202,240,.28)}
+.admin-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.admin-detail-stat{min-width:0;padding:13px;border:1px solid var(--line);border-radius:10px;background:rgba(12,30,46,.35)}
+.admin-detail-stat small,.admin-detail-planet small{display:block;color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+.admin-detail-stat b{display:block;margin-top:7px;color:var(--text);font-size:12px;overflow-wrap:anywhere}
+.admin-detail-planet{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;padding:13px 4px;border-top:1px solid var(--line);font-size:10px}
+.admin-detail-planet b{color:var(--text)}
+.admin-detail-planet strong{color:var(--cyan);font-family:Orbitron, sans-serif}
+.admin-detail-planet>small{grid-column:1/-1}
+@media(max-width:600px){.admin-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-detail-planet{grid-template-columns:1fr 1fr}.admin-detail-planet span{grid-column:1/-1}}
