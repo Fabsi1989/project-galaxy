@@ -127,17 +127,22 @@ function buildingMetrics(id){
  const now=ratesForBuilding(id,false),next=ratesForBuilding(id,true),capsNow=caps(),lv=level(id);
  const capNext={metal:5000+(level("metalStore")+(id==="metalStore"?1:0))*5000,crystal:5000+(level("crystalStore")+(id==="crystalStore"?1:0))*5000,deut:5000+(level("deutTank")+(id==="deutTank"?1:0))*5000};
  const unit={metal:"Metall",crystal:"Kristall",deut:"Deuterium"};
+ const demandPerLevel={metalMine:10,crystalMine:12,deutMine:18,fusion:8};
+ const currentDemand=(level(id)||0)*(demandPerLevel[id]||0);
+ const nextDemand=((level(id)||0)+1)*(demandPerLevel[id]||0);
+ const energyInfo='<span>Energieverbrauch aktuell: <b>'+fmt(currentDemand)+'</b></span><span>Nach Ausbau: <b>'+fmt(nextDemand)+'</b></span>';
  if(["metalMine","crystalMine","deutMine"].includes(id)){
   const key={metalMine:"metal",crystalMine:"crystal",deutMine:"deut"}[id];
-  return '<div class="building-metrics"><span>Aktuell: <b>'+fmt(now[key])+' '+unit[key]+'/h</b></span><span>Nächste Stufe: <b>'+fmt(next[key])+' '+unit[key]+'/h</b></span></div>';
+  return '<div class="building-metrics"><span>Aktuell: <b>'+fmt(now[key])+' '+unit[key]+'/h</b></span><span>Nächste Stufe: <b>'+fmt(next[key])+' '+unit[key]+'/h</b></span>'+energyInfo+'</div>';
  }
- if(id==="solar"||id==="fusion")return '<div class="building-metrics"><span>Energie aktuell: <b>'+fmt(now.power)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt(next.power)+'</b></span><small>Energieeinheiten, keine Rohstoffproduktion.</small></div>';
+ if(id==="solar")return '<div class="building-metrics"><span>Energieproduktion aktuell: <b>'+fmt(lv*28)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt((lv+1)*28)+'</b></span><span>Energieverbrauch: <b>0</b></span><small>Energieeinheiten.</small></div>';
+ if(id==="fusion")return '<div class="building-metrics"><span>Energieproduktion aktuell: <b>'+fmt(lv*180)+'</b></span><span>Mit Stufe '+(lv+1)+': <b>'+fmt((lv+1)*180)+'</b></span>'+energyInfo+'<small>Der Fusionsreaktor produziert Energie und benötigt dafür selbst Energie.</small></div>';
  if(id==="metalStore"||id==="crystalStore"||id==="deutTank"){
   const key={metalStore:"metal",crystalStore:"crystal",deutTank:"deut"}[id];
-  return '<div class="building-metrics"><span>Kapazität aktuell: <b>'+fmt(capsNow[key])+'</b></span><span>Nächste Stufe: <b>'+fmt(capNext[key])+'</b></span></div>';
+  return '<div class="building-metrics"><span>Kapazität aktuell: <b>'+fmt(capsNow[key])+'</b></span><span>Nächste Stufe: <b>'+fmt(capNext[key])+'</b></span><span>Energieverbrauch: <b>0</b></span></div>';
  }
  const effects={robot:"Verkürzt Bauzeiten (derzeitiger Bonus wird bei der Bauzeitberechnung berücksichtigt).",shipyard:"Ermöglicht den Schiffsbau und beeinflusst die Werft-Bauzeit.",lab:"Schaltet Forschungen frei und verkürzt Forschungszeiten.",defense:"Verteidigungs-Infrastruktur; konkrete Abwehranlagen folgen im nächsten Ausbauschritt."};
- return '<div class="building-metrics"><span>Aktuelle Stufe: <b>'+lv+'</b></span><span>Nächste Stufe: <b>'+(lv+1)+'</b></span><small>'+(effects[id]||"Keine direkte Rohstoffproduktion pro Stunde.")+'</small></div>';
+ return '<div class="building-metrics"><span>Aktuelle Stufe: <b>'+lv+'</b></span><span>Nächste Stufe: <b>'+(lv+1)+'</b></span><span>Energieverbrauch: <b>0</b></span><small>'+(effects[id]||"Keine direkte Rohstoffproduktion pro Stunde.")+'</small></div>';
 }
 function rates(){const power=level("solar")*28+level("fusion")*180;const need=level("metalMine")*10+level("crystalMine")*12+level("deutMine")*18+level("fusion")*8;const ratio=need?Math.min(1,power/need):1;return {metal:level("metalMine")*75*ratio,crystal:level("crystalMine")*45*ratio,deut:level("deutMine")*25*ratio,power,need,ratio}}
 function caps(){return {metal:5000+level("metalStore")*5000,crystal:5000+level("crystalStore")*5000,deut:5000+level("deutTank")*5000}}
