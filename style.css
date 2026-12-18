@@ -266,3 +266,10 @@
 .planet-home-tag{display:inline-block;margin-left:5px;padding:3px 5px;border-radius:4px;background:#15394a;color:#83eaff;font-size:7px;letter-spacing:.5px}
 .planet-manager-status{font-size:7px;letter-spacing:.8px;color:#78dff0;white-space:nowrap}
 @media(max-width:560px){.planet-manager-heading{align-items:flex-start}.planet-manager-heading .action{font-size:8px;padding:8px}}
+
+/* Selectable owned planets */
+.planet-manager-item{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.planet-manager-item:hover,.planet-manager-item:focus-visible{border-color:var(--cyan);outline:none;transform:translateY(-1px)}
+.planet-manager-item.planet-manager-active{border-color:var(--cyan);background:linear-gradient(135deg,#12344a,#0a1725);box-shadow:0 0 0 1px color-mix(in srgb,var(--cyan) 28%,transparent),0 0 18px #3ca7a422}
+.planet-manager-item.is-loading{opacity:.65;pointer-events:none}
+.planet-manager-item .planet-manager-info{display:block}
