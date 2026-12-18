@@ -1,4 +1,4 @@
-const CACHE_NAME = "starforge-v83";
+const CACHE_NAME = "starforge-v84";
 const APP_FILES = [
   "./", "./index.html", "./style.css", "./game.js",
   "./manifest.webmanifest", "./icons/starforge-mark.svg", "./icons/starforge-icon-192.png", "./icons/icon-192.png", "./icons/icon-512.png", "./config.js", "./auth.js"
