@@ -275,3 +275,22 @@
 .planet-manager-item .planet-manager-info{display:block}
 
 .tech-effect{margin-top:9px;padding:8px;border:1px solid #28546a;border-radius:7px;background:#0b2635;color:#a8dbea;font-size:8px;line-height:1.45;min-height:42px}.tech-effect small{display:block;color:#62cfe8;font-size:7px;letter-spacing:.8px;margin-bottom:3px;font-weight:800}
+
+/* Research dependency links and empire bonus overview */
+.tech-links{position:relative;margin-top:9px;padding:8px 8px 8px 11px;border-left:2px solid #347b96;background:linear-gradient(90deg,#102b3b99,#0b192700);border-radius:0 7px 7px 0;display:flex;flex-direction:column;gap:5px}
+.tech-links>small{font-size:7px;letter-spacing:.8px;color:#67cde4;font-weight:800;margin-bottom:1px}
+.tech-link{display:flex;align-items:center;gap:6px;color:#a8bdd0;font-size:8px;line-height:1.35}
+.tech-link i{font-style:normal;color:#e5b967;font-size:11px;font-weight:900}
+.tech-link-done{color:#7ee0b6}
+.tech-link-done i{color:#7ee0b6}
+.tech-link-root{font-size:8px;color:#86d9ed}
+.research-bonus-panel{grid-column:1/-1;border:1px solid #28516a;border-radius:12px;padding:14px;background:linear-gradient(135deg,#10263a,#0a1726);box-shadow:0 8px 22px #0002}
+.research-bonus-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.research-bonus-head b{font:700 10px Orbitron;color:#9ceeff;letter-spacing:.8px}
+.research-bonus-head small{font-size:8px;color:#7895ad}
+.research-bonus-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.research-bonus{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 9px;border:1px solid #203c53;border-radius:7px;background:#0a1a2a}
+.research-bonus span{font-size:8px;color:#91a9be;line-height:1.35}
+.research-bonus b{font:700 10px Orbitron;color:#8ce6c0;white-space:nowrap}
+@media(max-width:900px){.research-bonus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.research-bonus-grid{grid-template-columns:1fr}.research-bonus-head{align-items:flex-start;flex-direction:column}}
