@@ -186,6 +186,8 @@
       }
       // A successful login should always leave the entry/account screen, even if the optional planet RPC fails.
       window.PG_ENTER_GAME?.();
+      // Re-render after the entry overlay is dismissed and all server data has arrived.
+      window.PG_GAME?.render?.();
     } else {
       window.PG_SERVER_PLANET=null;
       if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(null);
