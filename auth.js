@@ -160,7 +160,11 @@
     if(!user||!selectedPlanetId)return null;
     const planetState=window.PG_GAME?.getPlanetState?.();
     if(!planetState)throw new Error("Planetenzustand ist nicht verfügbar.");
-    const {data,error}=await client.rpc("sync_planet_state",{p_planet_id:selectedPlanetId,p_planet_state:planetState});
+    const state=window.PG_GAME?.getState?.()||{};
+    const {data,error}=await client.rpc("sync_planet_state",{
+      p_planet_id:selectedPlanetId,p_planet_state:planetState,
+      p_metal:Number(state.metal)||0,p_crystal:Number(state.crystal)||0,p_deuterium:Number(state.deut)||0
+    });
     if(error)throw error;
     return data;
   }
