@@ -221,6 +221,44 @@
     return data;
   }
 
+  async function getMyTransportMissions(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const {data,error}=await client.rpc("get_my_transport_missions");
+    if(error)throw error;
+    return Array.isArray(data)?data:(typeof data==="string"?JSON.parse(data||"[]"):[]);
+  }
+
+  async function refreshActiveServerPlanet(){
+    if(!user||!selectedPlanetId)return null;
+    const {data,error}=await client.rpc("collect_planet_resources",{p_planet_id:selectedPlanetId});
+    if(error)throw error;
+    window.PG_SERVER_PLANET=data;
+    window.PG_GAME?.setServerPlanet?.(data);
+    return data;
+  }
+
+  async function advanceTransportMissions(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const {error}=await client.rpc("advance_my_transport_missions");
+    if(error)throw error;
+    const missions=await getMyTransportMissions();
+    await refreshActiveServerPlanet();
+    return missions;
+  }
+
+  async function sendPlanetTransport(targetPlanetId,transporterCount,metal,crystal,deuterium){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    if(!selectedPlanetId)throw new Error("Bitte zuerst einen Startplaneten auswählen.");
+    const {data,error}=await client.rpc("send_planet_transport",{
+      p_source_planet_id:selectedPlanetId,p_target_planet_id:Number(targetPlanetId),
+      p_transporter_count:Number(transporterCount),p_metal:Number(metal),
+      p_crystal:Number(crystal),p_deuterium:Number(deuterium)
+    });
+    if(error)throw error;
+    await refreshActiveServerPlanet();
+    return data;
+  }
+
   async function getColonyMissions(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
     const {data,error}=await client.rpc("get_my_colony_missions");
@@ -364,6 +402,9 @@
     getMyPlanets: getMyPlanets,
     selectPlanet: selectPlanet,
     getColonyMissions: getColonyMissions,
+    getMyTransportMissions: getMyTransportMissions,
+    advanceTransportMissions: advanceTransportMissions,
+    sendPlanetTransport: sendPlanetTransport,
     launchColonyMission: launchColonyMission,
     completeColonyMission: completeColonyMission,
     syncServerFleet: syncServerFleet,
