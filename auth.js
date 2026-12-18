@@ -143,6 +143,15 @@
     return data;
   }
 
+  async function getMyPlanets(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const {data,error}=await client.rpc("get_my_planets");
+    if(error)throw error;
+    const planets=Array.isArray(data)?data:(typeof data==="string"?JSON.parse(data||"[]"):[]);
+    window.PG_GAME?.setMyPlanets?.(planets);
+    return planets;
+  }
+
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
@@ -163,6 +172,7 @@
         const economy=await collectServerResources();
         showOfflineProduction(planet,economy);
         await syncServerBuildings();
+        await getMyPlanets();
         msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Gebäude und Ressourcen sind mit dem Server synchronisiert.");
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
@@ -246,6 +256,7 @@
   }));
   window.PG_AUTH = {
     collectServerResources: collectServerResources,
+    getMyPlanets: getMyPlanets,
     syncServerBuildings: syncServerBuildings,
     renamePlanet: async (name) => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
