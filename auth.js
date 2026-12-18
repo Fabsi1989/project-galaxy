@@ -214,6 +214,7 @@
           console.warn("STARFORGE: Lokale Gebäudedaten noch nicht verfügbar; Server-Planet wird trotzdem geladen.");
         }
         await getMyPlanets();
+        window.PG_GAME?.setColonyMissions?.(await getColonyMissions());
         msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Ressourcen und Planetenübersicht wurden geladen.");
       }catch(e){
         msg("Server-Planet konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler")+". Bitte prüfen, ob MULTIPLAYER_SETUP_V1.sql erfolgreich ausgeführt wurde.",true);
