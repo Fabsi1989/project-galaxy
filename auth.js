@@ -276,9 +276,11 @@
         const planets=await getMyPlanets();
         const rememberedId=Number(localStorage.getItem("pg_active_planet_id"));
         const active=planets.find(p=>Number(p.id)===rememberedId)||planets.find(p=>p.is_homeworld)||planets[0];
-        if(active && Number(active.id)!==Number(planet.id)) await selectPlanet(active.id);
-        else selectedPlanetId=Number(active?.id)||Number(planet.id);
-        await getCommanderResearch();
+        if(active) await selectPlanet(active.id);
+        else {
+          selectedPlanetId=Number(planet.id);
+          await getCommanderResearch();
+        }
         window.PG_GAME?.setColonyMissions?.(await getColonyMissions());
         msg("Server-Planet verbunden: "+planet.galaxy_no+":"+planet.system_no+":"+planet.position_no+". Ressourcen und Planetenübersicht wurden geladen.");
       }catch(e){
