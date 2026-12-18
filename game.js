@@ -441,8 +441,8 @@ window.PG_GAME = {
       for(const key of ["metal","crystal"]) if(Number.isFinite(Number(serverPlanet[key]))) state[key]=Number(serverPlanet[key]);
       if(Number.isFinite(Number(serverPlanet.deuterium))) state.deut=Number(serverPlanet.deuterium);
       if(serverPlanet.buildings&&typeof serverPlanet.buildings==="object") state.buildings={...fresh().buildings,...serverPlanet.buildings};
-      if(serverPlanet.ships&&typeof serverPlanet.ships==="object") state.ships={...state.ships,...serverPlanet.ships};
-      if(serverPlanet.research&&typeof serverPlanet.research==="object") state.research={...state.research,...serverPlanet.research};
+      if(serverPlanet.ships&&typeof serverPlanet.ships==="object") state.ships={...fresh().ships,...serverPlanet.ships};
+      if(serverPlanet.research&&typeof serverPlanet.research==="object") state.research={...fresh().research,...serverPlanet.research};
       saveSilent();
     }
     render();
