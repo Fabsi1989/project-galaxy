@@ -446,7 +446,8 @@ async function renderAdmin(){
   stat("adminNewWeek","NEUE SPIELER · 7 TAGE",data.new_players_7d,"Neue Registrierungen")+
   stat("adminOnline","GERADE ONLINE",data.online_players,"Heartbeat innerhalb der letzten 2 Minuten")+
   stat("adminActive","AKTIV · 24 STUNDEN",data.active_players_24h,"Cloud-Spielstände aktualisiert")+
-  adminNotificationMarkup(notifications)+\n  '<section class="card span-12 admin-player-card"><div class="admin-player-head"><div><h3>SPIELERVERWALTUNG</h3><p class="sub">Die letzten 30 Registrierungen · Live-Status und letzte Aktivität.</p></div>'+btn("↻ Aktualisieren","admin:refresh",false,"muted-action")+'</div>'+
+  adminNotificationMarkup(notifications)+
+  '<section class="card span-12 admin-player-card"><div class="admin-player-head"><div><h3>SPIELERVERWALTUNG</h3><p class="sub">Die letzten 30 Registrierungen · Live-Status und letzte Aktivität.</p></div>'+btn("↻ Aktualisieren","admin:refresh",false,"muted-action")+'</div>'+
   '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Status</th><th>Kommandant / ID</th><th>Registriert</th><th>Zuletzt online</th><th>Planeten</th></tr></thead><tbody id="adminPlayerRows">'+(adminPlayerRows(players)||'<tr><td colspan="5">Noch keine Spieler gefunden.</td></tr>')+'</tbody></table></div></section>'+
   '<div class="card span-12 admin-footnote"><b>Live-Status:</b> Ein Spieler gilt als online, wenn STARFORGE in den letzten zwei Minuten ein Lebenszeichen empfangen hat. Bei inaktiven oder geschlossenen Tabs wechselt der Status automatisch auf offline.</div></div>';
   adminRefreshTimer=setTimeout(refreshAdminLive,30000);
@@ -462,7 +463,11 @@ async function refreshAdminLive(){
   const set=(id,value)=>{const el=$(id);if(el)el.textContent=fmt(Number(value)||0);};
   set("adminTotal",data.total_players);set("adminNewWeek",data.new_players_7d);
   set("adminOnline",data.online_players);set("adminActive",data.active_players_24h);
-  const notifications=await window.PG_AUTH.getAdminNotifications();\n  const noticeRows=$("adminNotificationRows");\n  if(noticeRows){const markup=adminNotificationMarkup(notifications);const temp=document.createElement("div");temp.innerHTML=markup;const replacement=temp.querySelector("#adminNotificationRows");noticeRows.innerHTML=replacement?replacement.innerHTML:"";}\n  const unread=$("adminUnreadCount");if(unread)unread.textContent=String(Number(notifications.unread_count)||0);\n  const rows=$("adminPlayerRows");
+  const notifications=await window.PG_AUTH.getAdminNotifications();
+  const noticeRows=$("adminNotificationRows");
+  if(noticeRows){const markup=adminNotificationMarkup(notifications);const temp=document.createElement("div");temp.innerHTML=markup;const replacement=temp.querySelector("#adminNotificationRows");noticeRows.innerHTML=replacement?replacement.innerHTML:"";}
+  const unread=$("adminUnreadCount");if(unread)unread.textContent=String(Number(notifications.unread_count)||0);
+  const rows=$("adminPlayerRows");
   if(rows)rows.innerHTML=adminPlayerRows(Array.isArray(data.players)?data.players:[])||'<tr><td colspan="5">Noch keine Spieler gefunden.</td></tr>';
   const updated=$("adminUpdatedAt");
   if(updated)updated.textContent="Aktualisiert "+new Date(data.generated_at||Date.now()).toLocaleString("de-DE");
