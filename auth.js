@@ -248,7 +248,7 @@
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
-    if(changedUser){syncEnabled=false;profileLoadedFor=null;}
+    if(changedUser){syncEnabled=false;profileLoadedFor=null;selectedPlanetId=null;}
     syncEnabled=!!u && localStorage.getItem(CLOUD_SYNC_KEY)===u.id;
     showUser(u);
     if(u){
@@ -264,15 +264,8 @@
         if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(planet);
         const economy=await collectServerResources();
         showOfflineProduction(planet,economy);
-        // Local building data may be unavailable briefly (for example during a
-        // stale cached game.js load). Do not let that block the server planet.
-        const localGameState=window.PG_GAME?.getState?.();
-        if(localGameState?.buildings && typeof localGameState.buildings==="object"){
-          await syncServerBuildings();
-          await syncServerFleet();
-        } else {
-          console.warn("STARFORGE: Lokale Gebäudedaten noch nicht verfügbar; Server-Planet wird trotzdem geladen.");
-        }
+        // The server is authoritative on login. Never overwrite an existing
+        // colony with a stale local browser save during session restoration.
         const planets=await getMyPlanets();
         const rememberedId=Number(localStorage.getItem("pg_active_planet_id"));
         const active=planets.find(p=>Number(p.id)===rememberedId)||planets.find(p=>p.is_homeworld)||planets[0];
