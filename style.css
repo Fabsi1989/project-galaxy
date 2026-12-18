@@ -250,3 +250,19 @@
 .landing-brand-mark{border-color:#45cdeb;background:linear-gradient(145deg,#102f48,#091725);box-shadow:0 0 36px #36c9e855}
 .landing-brand-mark img{display:block;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 12px #42dfff99)}
 .landing-content h1{color:#eefaff;text-shadow:0 0 24px #48cfff44}
+
+
+/* Multi-planet overview */
+.planet-manager-card{margin-bottom:14px}
+.planet-manager-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.planet-manager-heading h3{margin:0 0 5px;color:#dff7ff;font-size:12px}
+.planet-manager-heading .sub{font-size:10px}
+.planet-manager-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.planet-manager-item{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid #24445d;border-radius:10px;background:linear-gradient(135deg,#102338,#0a1725)}
+.planet-manager-orb{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;color:#9ceeff;font-size:22px;background:radial-gradient(circle at 32% 28%,#c2f4ff,#3479a8 42%,#142c4d 76%);box-shadow:0 0 18px #3ca7a433}
+.planet-manager-info{flex:1;min-width:0}
+.planet-manager-info>b{display:block;color:#e5f7ff;font-size:11px;overflow-wrap:anywhere}
+.planet-manager-info small{display:block;color:#8da8c1;font-size:8px;margin-top:5px;line-height:1.4}
+.planet-home-tag{display:inline-block;margin-left:5px;padding:3px 5px;border-radius:4px;background:#15394a;color:#83eaff;font-size:7px;letter-spacing:.5px}
+.planet-manager-status{font-size:7px;letter-spacing:.8px;color:#78dff0;white-space:nowrap}
+@media(max-width:560px){.planet-manager-heading{align-items:flex-start}.planet-manager-heading .action{font-size:8px;padding:8px}}
