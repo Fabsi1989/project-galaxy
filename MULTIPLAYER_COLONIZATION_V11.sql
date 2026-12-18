@@ -4,9 +4,29 @@
 
 begin;
 
-alter table public.galaxy_planets
-  alter column system_no drop expression,
-  alter column position_no drop expression;
+-- Convert only columns that are still generated; some installations already
+-- have ordinary stored coordinate columns from earlier schema adjustments.
+do $migration$
+declare
+  v_generated "char";
+begin
+  select a.attgenerated into v_generated
+    from pg_attribute a
+   where a.attrelid = 'public.galaxy_planets'::regclass
+     and a.attname = 'system_no' and not a.attisdropped;
+  if v_generated = 's' then
+    alter table public.galaxy_planets alter column system_no drop expression;
+  end if;
+
+  select a.attgenerated into v_generated
+    from pg_attribute a
+   where a.attrelid = 'public.galaxy_planets'::regclass
+     and a.attname = 'position_no' and not a.attisdropped;
+  if v_generated = 's' then
+    alter table public.galaxy_planets alter column position_no drop expression;
+  end if;
+end
+$migration$;
 
 alter table public.galaxy_planets
   alter column system_no set not null,
