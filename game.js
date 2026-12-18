@@ -412,25 +412,54 @@ Object.assign(PG_TRANSLATIONS.es,{"DEIN SERVER-PLANET":"TU PLANETA DEL SERVIDOR"
 Object.assign(PG_TRANSLATIONS.pl,{"DEIN SERVER-PLANET":"TWÓJ PLANETA SERWEROWY","Dowódca":"Dowódca","Kommandant":"Dowódca","Koordinaten":"Współrzędne","Server-Ressourcen":"Zasoby serwera","Heimatkolonie":"Kolonia macierzysta","Galaxie":"Galaktyka","System":"System","Planet":"Planeta","HABITABILITÄT":"ZDATNOŚĆ DO ZAMIESZKANIA","SICHERHEIT":"BEZPIECZEŃSTWO","STABIL":"STABILNE","HEIMATPLANET":"PLANETA MACIERZYSTA","TERRANISCH":"ZIEMSKA","Dein Imperium beginnt hier. Baue, erforsche und expandiere.":"Twoje imperium zaczyna się tutaj. Buduj, badaj i rozwijaj się.","PRODUKTIONSSTATUS":"STATUS PRODUKCJI","METALL / STUNDE":"METAL / GODZINĘ","KRISTALL / STUNDE":"KRYZTAŁ / GODZINĘ","DEUTERIUM / STUNDE":"DEUTER / GODZINĘ","Energieauslastung":"Zużycie energii","KOLONIESTATUS":"STATUS KOLONII","Gebäude-Level gesamt":"Łączny poziom budynków","Schiffe in Hangar":"Statki w hangarze","Forschungen":"Badania","Aktive Missionen":"Aktywne misje","Produktion / Bedarf":"Produkcja / zapotrzebowanie","METALL":"METAL","KRISTALL":"KRYształ","DEUTERIUM":"DEUTER","ENERGIE":"ENERGIA","Punkte aus investierten Baukosten":"Punkty za koszty budowy","Punkte aus erforschten Technologien":"Punkty za zbadane technologie","Punkte aus gebauten Schiffen":"Punkty za zbudowane statki","RANGSTUFEN":"POZIOMY RANGI","GLOBALE KOMMANDANTEN-RANGLISTE":"GLOBALNY RANKING DOWÓDCÓW","Rangliste wird geladen …":"Ładowanie rankingu…","SYSTEM ONLINE":"SYSTEM ONLINE","KOMMANDOZENTRALE":"CENTRUM DOWODZENIA","RANGPUNKTE":"PUNKTY RANGI"});
 function pgTranslateText(value){const map=PG_TRANSLATIONS[pgPrefs.language];if(!map)return value;let out=value;for(const [de,translated] of Object.entries(map).sort((a,b)=>b[0].length-a[0].length)){out=out.replaceAll(de,translated);}return out;}
 function pgTranslateDom(root=document.body){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest("script,style,code,textarea,input,select,.nav"))continue;if(node.__pgOriginal===undefined)node.__pgOriginal=node.nodeValue;node.nodeValue=pgPrefs.language==="de"?node.__pgOriginal:pgTranslateText(node.__pgOriginal);}}
+let adminRefreshTimer=null;
+function adminPlayerRows(players){
+ return players.map(p=>{
+  const seen=p.last_seen_at?new Date(p.last_seen_at):null;
+  const online=!!p.is_online;
+  const lastSeen=seen?seen.toLocaleString("de-DE"):"Noch nie online";
+  return '<tr><td><span class="admin-presence '+(online?'is-online':'is-offline')+'"><i></i>'+(online?'ONLINE':'OFFLINE')+'</span></td><td><b>'+escapeHtml(p.commander_name||"Unbenannt")+'</b><small>'+String(p.user_id||"").slice(0,8)+'…</small></td><td>'+new Date(p.created_at).toLocaleDateString("de-DE")+'</td><td>'+lastSeen+'</td><td>'+fmt(p.planet_count||0)+'</td></tr>';
+ }).join("");
+}
 async function renderAdmin(){
- $("main").innerHTML=head("STARFORGE ADMINISTRATION","Admin-Dashboard","Serverübersicht · Nur für freigeschaltete Administratoren","ADMIN CENTER")+
+ if(adminRefreshTimer){clearTimeout(adminRefreshTimer);adminRefreshTimer=null;}
+ $("main").innerHTML=head("STARFORGE ADMINISTRATION","Admin-Dashboard","Live-Serverübersicht · Spielerstatus wird aktualisiert","ADMIN CENTER")+
  '<div class="grid"><div class="card span-12"><div class="admin-loading">Administrator-Daten werden sicher vom Server geladen …</div></div></div>';
  try{
   if(!window.PG_AUTH?.getAdminOverview)throw new Error("Admin-Schnittstelle ist nicht verfügbar. Bitte Seite neu laden.");
   const data=await window.PG_AUTH.getAdminOverview();
   const players=Array.isArray(data.players)?data.players:[];
-  const stat=(label,value,detail)=>'<div class="card admin-stat span-4"><small>'+label+'</small><b>'+fmt(Number(value)||0)+'</b><span>'+detail+'</span></div>';
-  const rows=players.map(p=>'<tr><td><b>'+escapeHtml(p.commander_name||"Unbenannt")+'</b><small>'+String(p.user_id||"").slice(0,8)+'…</small></td><td>'+new Date(p.created_at).toLocaleDateString("de-DE")+'</td><td>'+((p.last_save_at)?new Date(p.last_save_at).toLocaleString("de-DE"):"Noch kein Cloud-Spielstand")+'</td><td>'+fmt(p.planet_count||0)+'</td></tr>').join("");
-  $("main").innerHTML=head("STARFORGE ADMINISTRATION","Admin-Dashboard","Serverübersicht · Aktualisiert "+new Date(data.generated_at||Date.now()).toLocaleString("de-DE"),"ADMIN CENTER")+
-  '<div class="grid">'+stat("REGISTRIERTE SPIELER",data.total_players,"Alle registrierten Konten")+stat("NEUE SPIELER · 7 TAGE",data.new_players_7d,"Neue Registrierungen")+stat("AKTIV · 24 STUNDEN",data.active_players_24h,"Cloud-Spielstände aktualisiert")+
-  '<section class="card span-12 admin-player-card"><div class="admin-player-head"><div><h3>SPIELERVERWALTUNG</h3><p class="sub">Die letzten 30 Registrierungen. E-Mail-Adressen werden nicht angezeigt.</p></div>'+btn("↻ Aktualisieren","admin:refresh",false,"muted-action")+'</div>'+
-  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Kommandant / ID</th><th>Registriert</th><th>Letzter Cloud-Spielstand</th><th>Planeten</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">Noch keine Spieler gefunden.</td></tr>')+'</tbody></table></div></section>'+
-  '<div class="card span-12 admin-footnote"><b>Hinweis zum Online-Status:</b> „Aktiv · 24 Stunden“ bedeutet, dass ein Spieler in diesem Zeitraum seinen Cloud-Spielstand gespeichert hat. Eine Live-Anzeige „gerade online“ richten wir als nächsten Schritt mit einem Heartbeat ein.</div></div>';
+  const stat=(id,label,value,detail)=>'<div class="card admin-stat span-3"><small>'+label+'</small><b id="'+id+'">'+fmt(Number(value)||0)+'</b><span>'+detail+'</span></div>';
+  $("main").innerHTML=head("STARFORGE ADMINISTRATION","Admin-Dashboard",'Live-Serverübersicht · <span id="adminUpdatedAt">Aktualisiert '+new Date(data.generated_at||Date.now()).toLocaleString("de-DE")+'</span>',"ADMIN CENTER")+
+  '<div class="grid">'+
+  stat("adminTotal", "REGISTRIERTE SPIELER",data.total_players,"Alle registrierten Konten")+
+  stat("adminNewWeek","NEUE SPIELER · 7 TAGE",data.new_players_7d,"Neue Registrierungen")+
+  stat("adminOnline","GERADE ONLINE",data.online_players,"Heartbeat innerhalb der letzten 2 Minuten")+
+  stat("adminActive","AKTIV · 24 STUNDEN",data.active_players_24h,"Cloud-Spielstände aktualisiert")+
+  '<section class="card span-12 admin-player-card"><div class="admin-player-head"><div><h3>SPIELERVERWALTUNG</h3><p class="sub">Die letzten 30 Registrierungen · Live-Status und letzte Aktivität.</p></div>'+btn("↻ Aktualisieren","admin:refresh",false,"muted-action")+'</div>'+
+  '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Status</th><th>Kommandant / ID</th><th>Registriert</th><th>Zuletzt online</th><th>Planeten</th></tr></thead><tbody id="adminPlayerRows">'+(adminPlayerRows(players)||'<tr><td colspan="5">Noch keine Spieler gefunden.</td></tr>')+'</tbody></table></div></section>'+
+  '<div class="card span-12 admin-footnote"><b>Live-Status:</b> Ein Spieler gilt als online, wenn STARFORGE in den letzten zwei Minuten ein Lebenszeichen empfangen hat. Bei inaktiven oder geschlossenen Tabs wechselt der Status automatisch auf offline.</div></div>';
+  adminRefreshTimer=setTimeout(refreshAdminLive,30000);
  }catch(error){
   $("main").innerHTML=head("STARFORGE ADMINISTRATION","Admin-Dashboard","Zugriff oder Serverabfrage fehlgeschlagen","ADMIN CENTER")+
   '<div class="notice admin-error">'+escapeHtml(error.message||"Admin-Daten konnten nicht geladen werden.")+'<div style="margin-top:12px">'+btn("Erneut versuchen","admin:refresh")+'</div></div>';
  }
 }
+async function refreshAdminLive(){
+ if(currentTab!=="admin")return;
+ try{
+  const data=await window.PG_AUTH.getAdminOverview();
+  const set=(id,value)=>{const el=$(id);if(el)el.textContent=fmt(Number(value)||0);};
+  set("adminTotal",data.total_players);set("adminNewWeek",data.new_players_7d);
+  set("adminOnline",data.online_players);set("adminActive",data.active_players_24h);
+  const rows=$("adminPlayerRows");
+  if(rows)rows.innerHTML=adminPlayerRows(Array.isArray(data.players)?data.players:[])||'<tr><td colspan="5">Noch keine Spieler gefunden.</td></tr>';
+  const updated=$("adminUpdatedAt");
+  if(updated)updated.textContent="Aktualisiert "+new Date(data.generated_at||Date.now()).toLocaleString("de-DE");
+ }catch(error){console.warn("STARFORGE Admin-Live-Aktualisierung:",error.message||error);}
+ if(currentTab==="admin")adminRefreshTimer=setTimeout(refreshAdminLive,30000);
+}
+
 function render(){renderResources();({overview:renderOverview,admin:renderAdmin,buildings:renderBuildings,research:renderResearch,shipyard:renderShipyard,fleet:renderFleet,galaxy:renderGalaxy,ranking:renderRanking,battle:renderBattle,settings:renderSettings}[currentTab]||renderOverview)();if(currentTab==="buildings")$("main").insertAdjacentHTML("afterbegin",queuePanel("building","BAUWARTESCHLANGE"));if(currentTab==="research")$("main").insertAdjacentHTML("afterbegin",queuePanel("research","FORSCHUNGSWARTESCHLANGE"));if(currentTab==="shipyard")$("main").insertAdjacentHTML("afterbegin",queuePanel("shipyard","WERFT-WARTESCHLANGE"));pgTranslateDom();}
 function switchTab(tab){currentTab=tab;document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.tab===tab));render()}
 document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>switchTab(n.dataset.tab)));
