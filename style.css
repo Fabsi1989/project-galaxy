@@ -297,7 +297,15 @@
 
 
 /* STARFORGE administrator dashboard */
-.admin-stat{min-height:132px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.admin-stat{min-height:148px;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px 24px;position:relative;overflow:hidden}
+.admin-stat:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-42px;top:-55px;background:radial-gradient(circle,#4ed8f322,transparent 70%);pointer-events:none}
+.admin-stat small{font-size:10px;letter-spacing:1.2px}
+.admin-stat>b{font-size:clamp(28px,3vw,38px);line-height:1.1}
+.admin-stat>span{font-size:11px;line-height:1.4}
+.admin-player-card{padding:22px 24px}
+.admin-table th,.admin-table td{padding:15px 13px;font-size:11px}
+.admin-table th{font-size:9px}
+.admin-table td small{font-size:9px}
 .admin-stat small{color:var(--muted);font-size:9px;letter-spacing:1px;font-weight:800}
 .admin-stat>b{font:700 28px Orbitron;color:var(--cyan)}
 .admin-stat>span{font-size:10px;color:var(--muted)}
@@ -313,3 +321,6 @@
 .admin-footnote,.admin-loading{color:var(--muted);font-size:10px;line-height:1.6}
 .admin-error{margin:18px 0;color:#ffb1c5}
 @media(max-width:600px){.admin-player-head{align-items:flex-start;flex-direction:column}.admin-player-head .action{width:100%}}
+
+@media(max-width:900px){.admin-stat.span-4{grid-column:span 12}}
+@media(min-width:901px){.admin-stat.span-4{grid-column:span 4}}
