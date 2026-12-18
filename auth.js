@@ -239,10 +239,11 @@
 
   async function advanceTransportMissions(){
     if(!user)throw new Error("Bitte zuerst anmelden.");
-    const {error}=await client.rpc("advance_my_transport_missions");
+    const {data,error}=await client.rpc("advance_my_transport_missions");
     if(error)throw error;
+    const result=typeof data==="string"?JSON.parse(data||"{}"):data;
     const missions=await getMyTransportMissions();
-    await refreshActiveServerPlanet();
+    if(Number(result?.processed)>0)await refreshActiveServerPlanet();
     return missions;
   }
 
