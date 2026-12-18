@@ -442,9 +442,11 @@ window.PG_GAME = {
       if(Number.isFinite(Number(serverPlanet.deuterium))) state.deut=Number(serverPlanet.deuterium);
       if(serverPlanet.buildings&&typeof serverPlanet.buildings==="object") state.buildings={...fresh().buildings,...serverPlanet.buildings};
       if(serverPlanet.ships&&typeof serverPlanet.ships==="object") state.ships={...fresh().ships,...serverPlanet.ships};
-      const ps=serverPlanet.planet_state&&typeof serverPlanet.planet_state==="object"?serverPlanet.planet_state:{};
-      state.defenses={...fresh().defenses,...(ps.defenses||{})};
-      state.queues={building:Array.isArray(ps.building_queue)?ps.building_queue:[],research:state.queues?.research||[],shipyard:Array.isArray(ps.shipyard_queue)?ps.shipyard_queue:[]};
+      if(serverPlanet.planet_state&&typeof serverPlanet.planet_state==="object"){
+        const ps=serverPlanet.planet_state;
+        state.defenses={...fresh().defenses,...(ps.defenses||{})};
+        state.queues={building:Array.isArray(ps.building_queue)?ps.building_queue:[],research:state.queues?.research||[],shipyard:Array.isArray(ps.shipyard_queue)?ps.shipyard_queue:[]};
+      }
       saveSilent();
     }
     render();
