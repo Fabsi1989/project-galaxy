@@ -284,6 +284,13 @@
     return data;
   }
 
+  async function sendPresenceHeartbeat(){
+    if(!client||!user)return false;
+    const {error}=await client.rpc("starforge_heartbeat");
+    if(error)throw error;
+    return true;
+  }
+
   async function refreshAdminAccess(){
     const nav=document.getElementById("adminNav");
     if(!user){if(nav)nav.hidden=true;return false;}
@@ -302,6 +309,7 @@
     showUser(u);
     if(u){
       await refreshAdminAccess().catch(()=>false);
+      await sendPresenceHeartbeat().catch(e=>console.warn("STARFORGE presence:",e.message||e));
       if(profileLoadedFor!==u.id){
         try{await loadCommanderProfile(u);}
         catch(e){msg("Profil konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler"),true);}
@@ -412,6 +420,7 @@
   }));
   window.PG_AUTH = {
     isAdmin: refreshAdminAccess,
+    sendPresenceHeartbeat,
     getAdminOverview: async () => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       if(!user) throw new Error("Bitte zuerst mit deinem Admin-Konto anmelden.");
