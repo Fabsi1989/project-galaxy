@@ -284,6 +284,16 @@
     return data;
   }
 
+  async function refreshAdminAccess(){
+    const nav=document.getElementById("adminNav");
+    if(!user){if(nav)nav.hidden=true;return false;}
+    const {data,error}=await client.rpc("is_starforge_admin");
+    if(error){if(nav)nav.hidden=true;console.warn("STARFORGE admin check:",error.message);return false;}
+    const allowed=data===true;
+    if(nav)nav.hidden=!allowed;
+    return allowed;
+  }
+
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
@@ -291,6 +301,7 @@
     syncEnabled=!!u && localStorage.getItem(CLOUD_SYNC_KEY)===u.id;
     showUser(u);
     if(u){
+      await refreshAdminAccess().catch(()=>false);
       if(profileLoadedFor!==u.id){
         try{await loadCommanderProfile(u);}
         catch(e){msg("Profil konnte nicht geladen werden: "+(e.message||"Unbekannter Fehler"),true);}
@@ -323,6 +334,7 @@
       // Re-render after the entry overlay is dismissed and all server data has arrived.
       window.PG_GAME?.render?.();
     } else {
+      await refreshAdminAccess();
       selectedPlanetId=null;
       window.PG_SERVER_PLANET=null;
       if(window.PG_GAME?.setServerPlanet)window.PG_GAME.setServerPlanet(null);
@@ -399,6 +411,16 @@
     syncEnabled=false;localStorage.removeItem(CLOUD_SYNC_KEY);const {error}=await client.auth.signOut();if(error)throw error;showUser(null);msg("Abgemeldet. Du spielst weiter im Gastmodus.");
   }));
   window.PG_AUTH = {
+    isAdmin: refreshAdminAccess,
+    getAdminOverview: async () => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      if(!user) throw new Error("Bitte zuerst mit deinem Admin-Konto anmelden.");
+      const allowed=await refreshAdminAccess();
+      if(!allowed) throw new Error("Dieses Konto besitzt keine Administratorrechte.");
+      const {data,error}=await client.rpc("get_starforge_admin_overview");
+      if(error) throw error;
+      return typeof data==="string"?JSON.parse(data):data;
+    },
     collectServerResources: collectServerResources,
     getMyPlanets: getMyPlanets,
     selectPlanet: selectPlanet,
