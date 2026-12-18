@@ -324,3 +324,16 @@
 
 @media(max-width:900px){.admin-stat.span-4{grid-column:span 12}}
 @media(min-width:901px){.admin-stat.span-4{grid-column:span 4}}
+
+
+/* STARFORGE live presence */
+.admin-presence{display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
+.admin-presence i{width:8px;height:8px;border-radius:50%;display:inline-block;background:#64748b;box-shadow:0 0 0 3px #64748b22}
+.admin-presence.is-online{color:#65e6ad}
+.admin-presence.is-online i{background:#45e39b;box-shadow:0 0 0 3px #45e39b22,0 0 12px #45e39b88}
+.admin-presence.is-offline{color:#8c9aad}
+.admin-presence.is-offline i{background:#718096;box-shadow:0 0 0 3px #71809622}
+.admin-table{min-width:720px}
+.admin-stat.span-3{grid-column:span 3}
+@media(max-width:900px){.admin-stat.span-3{grid-column:span 6}}
+@media(max-width:560px){.admin-stat.span-3{grid-column:span 12}}
