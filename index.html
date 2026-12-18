@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="STARFORGE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/starforge-mark.svg?v=2"><link rel="apple-touch-icon" href="icons/starforge-mark.svg?v=2">
-<title>STARFORGE</title><link rel="stylesheet" href="style.css?v=16">
+<title>STARFORGE</title><link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <div class="app">
@@ -55,6 +55,7 @@
   <button class="nav" data-tab="battle">⚔ <span>Kampfsimulator</span></button>
   <button class="nav" data-tab="ranking">★ <span>Kommandantenrang</span></button>
   <button class="nav" data-tab="settings">⚙ <span>Einstellungen</span></button>
+  <button class="nav" data-tab="admin" id="adminNav" hidden>⬡ <span>Admin-Dashboard</span></button>
   <div class="sidebar-bottom"><div class="online-dot"></div> SYSTEM ONLINE <small>BUILD 0.1.0</small><button id="resetBtn">Spiel zurücksetzen</button></div>
 </aside>
 <main id="main"><div class="notice" style="margin:24px">STARFORGE wird initialisiert …</div></main>
@@ -103,8 +104,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="game.js?v=22"></script>
-<script src="auth.js?v=14"></script>
+<script src="game.js?v=23"></script>
+<script src="auth.js?v=15"></script>
 <script>
   const landing=document.getElementById("landingScreen");
   window.PG_ENTER_GAME=()=>{landing?.classList.add("landing-hidden");document.getElementById("accountModal")?.setAttribute("hidden","");};
