@@ -152,6 +152,39 @@
     return planets;
   }
 
+  async function syncServerFleet(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const ships=window.PG_GAME?.getState?.()?.ships;
+    if(!ships||typeof ships!=="object")throw new Error("Lokale Flottendaten sind nicht verfügbar.");
+    const {data,error}=await client.rpc("sync_my_planet_fleet",{p_ships:ships});
+    if(error)throw error;
+    return data;
+  }
+
+  async function getColonyMissions(){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const {data,error}=await client.rpc("get_my_colony_missions");
+    if(error)throw error;
+    return Array.isArray(data)?data:(typeof data==="string"?JSON.parse(data||"[]"):[]);
+  }
+
+  async function launchColonyMission(galaxyNo,systemNo,positionNo){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    await syncServerFleet();
+    const {data,error}=await client.rpc("launch_colony_mission",{
+      p_galaxy_no:galaxyNo,p_system_no:systemNo,p_position_no:positionNo
+    });
+    if(error)throw error;
+    return data;
+  }
+
+  async function completeColonyMission(missionId){
+    if(!user)throw new Error("Bitte zuerst anmelden.");
+    const {data,error}=await client.rpc("complete_colony_mission",{p_mission_id:missionId});
+    if(error)throw error;
+    return data;
+  }
+
   async function onSession(session){
     const u=session?.user||null;
     const changedUser=user?.id!==u?.id;
@@ -176,6 +209,7 @@
         const localGameState=window.PG_GAME?.getState?.();
         if(localGameState?.buildings && typeof localGameState.buildings==="object"){
           await syncServerBuildings();
+          await syncServerFleet();
         } else {
           console.warn("STARFORGE: Lokale Gebäudedaten noch nicht verfügbar; Server-Planet wird trotzdem geladen.");
         }
@@ -266,6 +300,10 @@
   window.PG_AUTH = {
     collectServerResources: collectServerResources,
     getMyPlanets: getMyPlanets,
+    getColonyMissions: getColonyMissions,
+    launchColonyMission: launchColonyMission,
+    completeColonyMission: completeColonyMission,
+    syncServerFleet: syncServerFleet,
     syncServerBuildings: syncServerBuildings,
     renamePlanet: async (name) => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
