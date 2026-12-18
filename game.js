@@ -150,7 +150,9 @@ function tick(){const now=Date.now(),hours=Math.max(0,Math.min(24,(now-state.las
 let currentTab="overview";
 let serverPlanet=null;
 let myPlanets=[];
- let colonyMissions=[];\nlet transportMissions=[];\nlet lastTransportPoll=0;
+ let colonyMissions=[];
+let transportMissions=[];
+let lastTransportPoll=0;
 let serverPlanetCollapsed=localStorage.getItem("pg_server_planet_collapsed")==="true";
 function renderResources(){const r=rates(),c=caps();$("metal").textContent=fmt(state.metal)+" / "+fmt(c.metal);$("crystal").textContent=fmt(state.crystal)+" / "+fmt(c.crystal);$("deut").textContent=fmt(state.deut)+" / "+fmt(c.deut);$("metalRate").textContent="+"+fmt(r.metal)+" Metall / h";$("crystalRate").textContent="+"+fmt(r.crystal)+" Kristall / h";$("deutRate").textContent="+"+fmt(r.deut)+" Deuterium / h";$("energy").textContent=fmt(r.power)+" / "+fmt(r.need);$("buildCount").textContent=Object.values(state.buildings).reduce((a,b)=>a+b,0)}
 function costText(c){return Object.entries(c).filter(([k,v])=>v>0).map(([k,v])=>({metal:"M",crystal:"K",deut:"D"}[k]+" "+fmt(v))).join(" · ")}
