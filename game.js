@@ -427,7 +427,19 @@ window.PG_GAME = {
     render();
   },
   saveLocal: () => saveSilent(),
-  setServerPlanet: (planet) => { serverPlanet=planet&&typeof planet==="object"?planet:null; if(currentTab==="overview")render(); },
+  render: () => { try { render(); } catch(error) { console.error("STARFORGE render failed:",error); const main=$("main"); if(main) main.innerHTML='<div class="notice" style="margin:24px">Die Spieloberfläche konnte nicht geladen werden: '+escapeHtml(error?.message||String(error))+'</div>'; } },
+  setServerPlanet: (planet) => {
+    serverPlanet=planet&&typeof planet==="object"?planet:null;
+    if(serverPlanet){
+      for(const key of ["metal","crystal"]) if(Number.isFinite(Number(serverPlanet[key]))) state[key]=Number(serverPlanet[key]);
+      if(Number.isFinite(Number(serverPlanet.deuterium))) state.deut=Number(serverPlanet.deuterium);
+      if(serverPlanet.buildings&&typeof serverPlanet.buildings==="object") state.buildings={...fresh().buildings,...serverPlanet.buildings};
+      if(serverPlanet.ships&&typeof serverPlanet.ships==="object") state.ships={...state.ships,...serverPlanet.ships};
+      if(serverPlanet.research&&typeof serverPlanet.research==="object") state.research={...state.research,...serverPlanet.research};
+      saveSilent();
+    }
+    render();
+  },
   setMyPlanets: (planets) => { myPlanets=Array.isArray(planets)?planets:[]; if(currentTab==="overview")renderOverview(); }
 };
 setInterval(()=>{tick();saveSilent()},1000);
