@@ -421,6 +421,20 @@
   window.PG_AUTH = {
     isAdmin: refreshAdminAccess,
     sendPresenceHeartbeat,
+    getAdminNotifications: async () => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      if(!user || !(await refreshAdminAccess())) throw new Error("Administratorrechte erforderlich.");
+      const {data,error}=await client.rpc("get_starforge_admin_notifications");
+      if(error) throw error;
+      return typeof data==="string"?JSON.parse(data):data;
+    },
+    markAdminNotificationsRead: async () => {
+      if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
+      if(!user || !(await refreshAdminAccess())) throw new Error("Administratorrechte erforderlich.");
+      const {data,error}=await client.rpc("mark_starforge_admin_notifications_read");
+      if(error) throw error;
+      return data;
+    },
     getAdminOverview: async () => {
       if(!(await needClient())) throw new Error("Supabase ist nicht verfügbar.");
       if(!user) throw new Error("Bitte zuerst mit deinem Admin-Konto anmelden.");
