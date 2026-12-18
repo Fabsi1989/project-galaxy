@@ -57,7 +57,19 @@
   <button class="nav" data-tab="settings">⚙ <span>Einstellungen</span></button>
   <div class="sidebar-bottom"><div class="online-dot"></div> SYSTEM ONLINE <small>BUILD 0.1.0</small><button id="resetBtn">Spiel zurücksetzen</button></div>
 </aside>
-<main id="main"></main>
+<main id="main"><div class="notice" style="margin:24px">STARFORGE wird initialisiert …</div></main>
+<script>
+  // Capture startup failures from the game module and show them on-screen (mobile-friendly diagnostics).
+  window.addEventListener("error", function(event) {
+    const main=document.getElementById("main");
+    if(main) main.innerHTML='<div class="notice" style="margin:24px;border-color:#a34b67;color:#ffb1c5">STARFORGE-STARTFEHLER: '+String(event.message||"Unbekannter JavaScript-Fehler")+' · Datei: '+String(event.filename||"unbekannt").split("/").pop()+' · Zeile: '+(event.lineno||"?")+'</div>';
+  });
+  window.addEventListener("unhandledrejection", function(event) {
+    const main=document.getElementById("main");
+    const reason=event.reason?.message||String(event.reason||"Unbekannter Fehler");
+    if(main) main.innerHTML='<div class="notice" style="margin:24px;border-color:#a34b67;color:#ffb1c5">STARFORGE-DATENFEHLER: '+reason+'</div>';
+  });
+</script>
 </div>
 <div class="toast" id="toast"></div>
 <div class="modal-backdrop" id="accountModal" hidden>
